@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "generated_at": "2026-04-22T15:12:10.393009",
+  "data_dir": "/home/sputtane/CAPSTONE/data",
+  "total_queries": 95,
+  "by_stratum": {
+    "single_payer_happy": 20,
+    "cross_payer": 15,
+    "cross_hospital": 15,
+    "cash_price": 10,
+    "payer_overview": 5,
+    "adversarial_wrong_payer": 10,
+    "adversarial_wrong_code": 10,
+    "adversarial_rule1_or_8": 5,
+    "adversarial_no_negotiated": 5
+  }
+}

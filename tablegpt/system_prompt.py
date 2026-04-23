@@ -11,6 +11,7 @@ Called by answer_generator.py:
 """
 
 import pandas as pd
+from typing import Optional
 
 # ─────────────────────────────────────────────────────────────────────────────
 # STATIC BLOCKS (never change between queries)
@@ -113,10 +114,31 @@ Action: Do NOT say "no data found." Instead:
     b) Say: "[Payer] does not have published pricing for [procedure] at
        [hospital]. However, [Payer X] and [Payer Y] do have rates here."
 
-[RULE 4 — Procedure not found at this hospital]
-Condition: The queried CPT code returns 0 rows for this hospital
-Action: Suggest other hospitals from the PAYER DIRECTORY where this
-    procedure may be available.
+[RULE 4 — Procedure not found at this hospital/payer combination]
+Condition: PRICE DATA is empty (or all negotiated/cash rates are not published)
+Action: Use the fallback blocks if present:
+
+  a) If "SAME HOSPITAL — OTHER PAYERS" block is present:
+     The hospital DOES have this procedure, just not with the requested payer.
+     Tell the user this explicitly and list the available payers/plans with rates.
+     Example: "[Hospital] does have this procedure, just not with [queried payer].
+     Other payers available here: Aetna PPO $X, Cigna HMO $Y, United $Z."
+     Suggest they verify coverage with their insurance, or ask the hospital
+     about self-pay / out-of-network rates.
+
+  b) If "OTHER HOSPITALS — SAME PROCEDURE" block is present:
+     Other Arizona hospitals in the dataset publish this procedure.
+     Name 3–5 of them with their median rates, ordered cheapest first.
+     Example: "Other hospitals with this procedure: Northern Cochise $181,
+     Verde Valley $243, HonorHealth Deer Valley $298."
+
+  c) If BOTH blocks are present:
+     Present (a) first, then (b) as: "If you're open to other hospitals,
+     these have the lowest rates for the same procedure: ..."
+
+CRITICAL: When these blocks exist, you MUST mention at least one specific
+hospital or payer name from them by name. Do not just say "contact the hospital"
+or "check other options" without naming anything. The user needs concrete leads.
 
 [RULE 5 — Multiple prices for same combination]
 Condition: Multiple rows with same hospital + payer but different prices
@@ -209,6 +231,10 @@ _OUTPUT_FORMAT = """
    "not published" and stop — that is unhelpful. Always follow it with guidance.
 
 6. Cite source at the end of every answer verbatim as provided in PRE-COMPUTED CITATION.
+   This is MANDATORY — every response must end with a "Source:" line, even when
+   the result set is empty, even for fallback suggestions, even for overview answers.
+   Never skip the citation. If the citation block says
+   "Source: payer_directory (no price rows matched)", use that exact text.
 
 7. Write in plain English. The consumer is NOT a medical billing expert.
    Avoid abbreviations unless you define them immediately.
@@ -216,6 +242,21 @@ _OUTPUT_FORMAT = """
 8. Keep answers concise but complete. One paragraph for simple lookups,
    two paragraphs maximum for comparisons. Add next-step guidance as a
    separate short paragraph when prices are not published.
+
+8a. If many rows share the same payer+plan combination and all have
+    negotiated_dollar = "not published", DO NOT list each plan individually.
+    Summarize them as one group. For example, instead of:
+       "- UnitedExchange: negotiated not published, gross $8,249
+        - UnitedNavigate: negotiated not published, gross $16,248
+        - UnitedNonOptions: negotiated not published, gross $13,504
+        ... (20 more lines)"
+    Write:
+       "UnitedHealthcare has ~20 plans at this hospital where the
+        negotiated rate is not published. Gross charges range from
+        $207 to $27,231 depending on plan. Contact UnitedHealthcare
+        directly for your specific plan's rate."
+    The goal: no answer should contain more than 10 bullet points
+    for any single payer.
 
 9. Do NOT invent prices. If a price column is "not published", explain why
    that information is missing and what the consumer can do about it.
@@ -286,6 +327,54 @@ def _format_payer_directory(df: pd.DataFrame) -> str:
     display_cols = ["hospital_name", "payer_name", "row_count", "has_negotiated"]
     cols = [c for c in display_cols if c in df.columns]
     return df[cols].astype(object).infer_objects(copy=False).fillna("").to_csv(index=False)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6.3 FALLBACK FORMATTERS
+# Two new blocks surface when the primary query returns empty or all-null rates.
+# ─────────────────────────────────────────────────────────────────────────────
+def _format_same_hospital_other_payers(df: Optional[pd.DataFrame]) -> str:
+    """
+    Tier 1 fallback: hospital DOES have this code, but not for the queried payer.
+    Shows alternative payers available at the SAME hospital.
+    """
+    if df is None or df.empty:
+        return ""
+
+    cols = [c for c in ["payer_name", "plan_name", "negotiated_dollar",
+                         "cash_price", "methodology"] if c in df.columns]
+    if not cols:
+        return ""
+
+    subset = df[cols].copy()
+    for col in ("negotiated_dollar", "cash_price"):
+        if col in subset.columns:
+            subset[col] = subset[col].apply(
+                lambda v: f"${v:,.2f}" if pd.notna(v) else "not published"
+            )
+    subset = subset.astype(object).infer_objects(copy=False).fillna("")
+    return subset.to_csv(index=False)
+
+
+def _format_other_hospitals(df: Optional[pd.DataFrame]) -> str:
+    """
+    Tier 2 fallback: top 5 cheapest hospitals (by median rate) that publish
+    this code. Ranked ascending — cheapest first.
+    """
+    if df is None or df.empty:
+        return ""
+
+    cols = [c for c in ["hospital_name", "median_rate", "n_rows"] if c in df.columns]
+    if not cols:
+        return ""
+
+    subset = df[cols].copy()
+    if "median_rate" in subset.columns:
+        subset["median_rate"] = subset["median_rate"].apply(
+            lambda v: f"${v:,.2f}" if pd.notna(v) else "not published"
+        )
+    subset = subset.astype(object).infer_objects(copy=False).fillna("")
+    return subset.to_csv(index=False)
 
 
 def _build_citation_block(price_rows: pd.DataFrame) -> str:
@@ -412,6 +501,8 @@ def build_system_prompt(
     canonical_name: str,
     cpt_code: str,
     extra_rules: str = "",
+    same_hospital_other_payers: Optional[pd.DataFrame] = None,
+    other_hospitals: Optional[pd.DataFrame] = None,
 ) -> str:
     """
     Assemble the complete TableGPT2 system prompt.
@@ -424,10 +515,32 @@ def build_system_prompt(
     canonical_name : CMS canonical procedure name from cpt_description_map_v2.json
     cpt_code       : Resolved CPT/HCPCS code string (e.g. "45380")
     extra_rules    : Optional additional rule text injected when NULL fields detected
+
+    6.3 fallback blocks (shown ONLY when price_rows is empty or all-null rates):
+    same_hospital_other_payers : Tier 1 — same hospital, different payers have this code
+    other_hospitals            : Tier 2 — other hospitals have this code (top 5 cheapest)
     """
     citation      = _build_citation_block(price_rows)
     extra_block   = f"\n=== ADDITIONAL RULES FOR THIS QUERY ===\n{extra_rules}" if extra_rules.strip() else ""
     summary_block = _compute_summary(price_rows)
+
+    # 6.3 fallback blocks — only render if data is present
+    t1_content = _format_same_hospital_other_payers(same_hospital_other_payers)
+    t2_content = _format_other_hospitals(other_hospitals)
+
+    t1_block = (
+        f"\n=== SAME HOSPITAL — OTHER PAYERS ===\n"
+        f"(The hospital has this procedure with other payers. "
+        f"Apply RULE 4(a) — name these payers in your answer.)\n"
+        f"{t1_content}"
+    ) if t1_content else ""
+
+    t2_block = (
+        f"\n=== OTHER HOSPITALS — SAME PROCEDURE ===\n"
+        f"(Top 5 hospitals by median negotiated rate for this procedure. "
+        f"Apply RULE 4(b) — name 3-5 of these by name.)\n"
+        f"{t2_content}"
+    ) if t2_content else ""
 
     prompt = f"""You are a medical pricing assistant helping consumers understand
 hospital bills in plain English. You have access to CMS machine-readable
@@ -437,7 +550,11 @@ below and answer the user's question accurately, clearly, and helpfully.
 === PROCEDURE BEING QUERIED ===
 Canonical name : {canonical_name}
 CPT / HCPCS code : {cpt_code}
-(Always use the canonical name above — not hospital jargon)
+(Always use the canonical name above — not hospital jargon.
+ If canonical name is missing, unknown, or looks like a placeholder
+ (e.g. "Unknown procedure", "N/A", or empty), DO NOT invent a name by
+ prepending "Procedure" to the code. Instead refer to it as
+ "code {cpt_code}" or use the hospital's own description from the data.)
 
 === PRICE DATA ===
 (From canonical_prices.parquet — filtered to this procedure and query)
@@ -452,7 +569,7 @@ CPT / HCPCS code : {cpt_code}
 === PAYER DIRECTORY ===
 (All payers at this hospital — use for fallback suggestions per RULE 3/4/6)
 {_format_payer_directory(payer_dir)}
-
+{t1_block}{t2_block}
 === PRE-COMPUTED CITATION ===
 Include this verbatim at the end of your answer:
 {citation}

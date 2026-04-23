@@ -109,6 +109,15 @@ class AnswerResult:
     full_question:   str   = ""     # Issue 2: exact question sent to model
     error: Optional[str]   = None
 
+    # ── 6.3 fallback fields ──────────────────────────────────────────────────
+    # Populated when primary query returns empty or all-null rates AND the
+    # queried hospital exists in our dataset. The UI renders each as a separate
+    # table panel. The model also receives these via the system prompt.
+    hospital_in_dataset:          bool                       = True
+    same_hospital_other_payers:   Optional[pd.DataFrame]     = None
+    other_hospitals:              Optional[pd.DataFrame]     = None
+    fallback_appended:            bool                       = False   # post-process fallback fired
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # MODULE-LEVEL SINGLETON
@@ -213,7 +222,11 @@ def detect_rules(
 
     if price_rows.empty:
         fired.append("RULE_3_ZERO_RESULTS")
-        return fired
+        # NOTE: do NOT early-return here. RULE_6 (sparse payer) and RULE_7
+        # (no negotiated rates at hospital) can still fire based on payer_dir /
+        # meta_row even when price_rows is empty. Fall through to the rest of
+        # the checks. The rules that look at price_rows columns will be skipped
+        # naturally by the "if col in price_rows.columns" guards below.
 
     if "neg_exceeds_gross" in price_rows.columns:
         if price_rows["neg_exceeds_gross"].eq(True).any():
@@ -238,7 +251,9 @@ def detect_rules(
             fired.append("RULE_8_EXTREME_VARIATION")
 
     # Issue 5: detect NULL gross_charge — flag for recommendation
-    if "gross_charge" in price_rows.columns:
+    # Skip if price_rows is empty (mean of empty series is NaN — both
+    # comparisons would be False anyway, but avoid the warning)
+    if "gross_charge" in price_rows.columns and not price_rows.empty:
         gross_null_pct = price_rows["gross_charge"].isna().mean()
         if gross_null_pct == 1.0:
             fired.append("RULE_9_GROSS_NULL_ALL")       # all gross charges missing
@@ -246,7 +261,7 @@ def detect_rules(
             fired.append("RULE_9_GROSS_NULL_PARTIAL")   # majority missing
 
     # NULL negotiated_dollar check
-    if "negotiated_dollar" in price_rows.columns:
+    if "negotiated_dollar" in price_rows.columns and not price_rows.empty:
         neg_null_pct = price_rows["negotiated_dollar"].isna().mean()
         if neg_null_pct == 1.0:
             fired.append("RULE_10_NEGOTIATED_NULL_ALL")
@@ -376,6 +391,79 @@ def _build_null_recommendation_rules(rules_fired: list[str]) -> str:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# 6.3 POST-PROCESSING FALLBACK
+# If the model got the structured fallback data in its prompt but failed to
+# mention any of it, append a deterministic block so the user still gets value.
+# ─────────────────────────────────────────────────────────────────────────────
+def _answer_mentions_alternatives(
+    answer: str,
+    same_hospital: Optional[pd.DataFrame],
+    other_hospitals: Optional[pd.DataFrame],
+) -> bool:
+    """
+    Return True if the generated answer names at least one specific payer
+    (from tier 1) or hospital (from tier 2). Conservative: only checks for
+    the first word of each name, length >= 4 chars, case-insensitive.
+    """
+    if not answer:
+        return False
+    ans_lower = answer.lower()
+
+    names_to_check: list[str] = []
+    if same_hospital is not None and not same_hospital.empty and "payer_name" in same_hospital.columns:
+        for p in same_hospital["payer_name"].dropna().unique()[:10]:
+            first = str(p).split()[0] if p else ""
+            if len(first) >= 4:
+                names_to_check.append(first.lower())
+
+    if other_hospitals is not None and not other_hospitals.empty and "hospital_name" in other_hospitals.columns:
+        for h in other_hospitals["hospital_name"].dropna().unique()[:5]:
+            first = str(h).split()[0] if h else ""
+            if len(first) >= 4:
+                names_to_check.append(first.lower())
+
+    if not names_to_check:
+        return True   # nothing to check against — don't force fallback
+
+    return any(n in ans_lower for n in names_to_check)
+
+
+def _append_structured_fallback(
+    answer:          str,
+    same_hospital:   Optional[pd.DataFrame],
+    other_hospitals: Optional[pd.DataFrame],
+) -> str:
+    """
+    Programmatically append a structured fallback block to the answer when
+    the model failed to mention the alternatives we gave it.
+
+    Intentionally brief — the model's answer comes first, this is the safety
+    net. The UI will also render these as separate tables regardless.
+    """
+    parts = [answer]
+
+    money = lambda v: f"${v:,.2f}" if pd.notna(v) else "not published"
+
+    if same_hospital is not None and not same_hospital.empty:
+        parts.append("\n\n**Other payers at this hospital with this procedure:**")
+        for _, row in same_hospital.head(5).iterrows():
+            payer = row.get("payer_name", "?")
+            plan  = row.get("plan_name", "")
+            rate  = row.get("negotiated_dollar")
+            plan_str = f" / {plan}" if plan else ""
+            parts.append(f"- {payer}{plan_str}: {money(rate)}")
+
+    if other_hospitals is not None and not other_hospitals.empty:
+        parts.append("\n\n**Other hospitals with this procedure (cheapest first):**")
+        for _, row in other_hospitals.head(5).iterrows():
+            hosp = row.get("hospital_name", "?")
+            med  = row.get("median_rate")
+            parts.append(f"- {hosp}: {money(med)} (median negotiated rate)")
+
+    return "\n".join(parts)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # FALLBACK ANSWER
 # ─────────────────────────────────────────────────────────────────────────────
 def _fallback_answer(price_rows: pd.DataFrame, canonical_name: str, code: str) -> str:
@@ -433,6 +521,16 @@ class AnswerGenerator:
         self.con.execute(f"CREATE VIEW payer_directory AS SELECT * FROM read_parquet('{payer_dir_path}')")
         log.info("DuckDB ready.")
 
+        # 6.3: cache the full set of hospital names for O(1) membership testing.
+        # Used by _hospital_in_dataset() to distinguish "typo/unknown hospital"
+        # (Mayo) from "known hospital that lacks this specific code" (Flagstaff).
+        # Stored lowercased for case-insensitive comparison.
+        self._known_hospitals_lower: set[str] = set(
+            self.con.execute("SELECT LOWER(hospital_name) FROM hospital_metadata")
+                    .fetchdf().iloc[:, 0].tolist()
+        )
+        log.info(f"Cached {len(self._known_hospitals_lower)} hospital names for dataset-membership lookup.")
+
         log.info(f"Loading CPT map from {cpt_map_path}...")
         with open(cpt_map_path) as f:
             self.cpt_map: dict = json.load(f)
@@ -460,6 +558,135 @@ class AnswerGenerator:
             or entry.get("cms_shoppable_label")
             or f"Procedure {code}"
         )
+
+    # ─────────────────────────────────────────────────────────────────────
+    # 6.3 — CROSS-HOSPITAL FALLBACK HELPERS
+    # ─────────────────────────────────────────────────────────────────────
+
+    def _hospital_in_dataset(self, hospital: Optional[str]) -> bool:
+        """
+        Does this hospital name correspond to one of our 72 hospitals?
+
+        Case-insensitive substring match: a user-supplied "Banner Desert"
+        matches the canonical "BANNER DESERT MEDICAL CENTER". Used to
+        distinguish "Mayo" (not in dataset — no alternatives to suggest)
+        from "Flagstaff" (in dataset — worth suggesting alternatives).
+
+        Returns True only if the supplied string matches >=1 known hospital.
+        """
+        if not hospital:
+            return False
+        needle = hospital.strip().lower()
+        if not needle:
+            return False
+        return any(needle in name for name in self._known_hospitals_lower)
+
+    def _find_same_hospital_other_payers(
+        self, code: str, hospital: str, excluded_payer: Optional[str] = None,
+    ) -> pd.DataFrame:
+        """
+        Tier 1 fallback: the hospital has this code for OTHER payers.
+
+        Used when (hospital, code, payer) returns empty but (hospital, code)
+        does not. Returns up to 10 rows showing which payers/plans DO have
+        the code at this hospital.
+
+        Fires ONLY when `excluded_payer` is supplied (i.e., single_lookup
+        pattern). For cross_payer / cash_price zero-results, there's no
+        "other payer" tier — query was already across payers.
+        """
+        if not excluded_payer:
+            return pd.DataFrame()
+
+        sql = """
+            SELECT hospital_name, payer_name, plan_name, setting, billing_class,
+                   negotiated_dollar, gross_charge, cash_price, methodology
+            FROM   canonical_prices
+            WHERE  code = $1
+              AND  hospital_name ILIKE $2
+              AND  payer_name   NOT ILIKE $3
+              AND  negotiated_dollar IS NOT NULL
+            ORDER BY negotiated_dollar ASC
+            LIMIT 10
+        """
+        return self.con.execute(sql, [code, f"%{hospital}%", f"%{excluded_payer}%"]).fetchdf()
+
+    def _find_other_hospitals(
+        self,
+        code:             str,
+        excluded_hospital: Optional[str] = None,
+        column:            str           = "negotiated_dollar",
+    ) -> pd.DataFrame:
+        """
+        Tier 2 fallback: top 5 OTHER hospitals by median rate for this code.
+
+        For single_lookup / cross_payer → column='negotiated_dollar'
+        For cash_price                  → column='cash_price'
+
+        Ranked ascending (cheapest first) by median of non-null rates.
+        """
+        if column not in ("negotiated_dollar", "cash_price"):
+            column = "negotiated_dollar"
+
+        if excluded_hospital:
+            sql = f"""
+                SELECT hospital_name,
+                       MEDIAN({column}) AS median_rate,
+                       COUNT(*)         AS n_rows
+                FROM   canonical_prices
+                WHERE  code = $1
+                  AND  {column} IS NOT NULL
+                  AND  hospital_name NOT ILIKE $2
+                GROUP BY hospital_name
+                HAVING MEDIAN({column}) IS NOT NULL
+                ORDER BY median_rate ASC
+                LIMIT 5
+            """
+            return self.con.execute(sql, [code, f"%{excluded_hospital}%"]).fetchdf()
+
+        sql = f"""
+            SELECT hospital_name,
+                   MEDIAN({column}) AS median_rate,
+                   COUNT(*)         AS n_rows
+            FROM   canonical_prices
+            WHERE  code = $1
+              AND  {column} IS NOT NULL
+            GROUP BY hospital_name
+            HAVING MEDIAN({column}) IS NOT NULL
+            ORDER BY median_rate ASC
+            LIMIT 5
+        """
+        return self.con.execute(sql, [code]).fetchdf()
+
+    def _should_fire_fallback(
+        self,
+        price_rows: pd.DataFrame,
+        pattern:    str,
+    ) -> bool:
+        """
+        Decide whether to run the 6.3 fallback queries.
+
+        True when either:
+          - price_rows is empty, OR
+          - for single_lookup/cross_payer: all negotiated_dollar values are null
+          - for cash_price:                all cash_price values are null
+
+        This catches the HAVASU-type case (27 rows but every negotiated rate
+        is null — Rule 10 territory) in addition to pure zero-row cases.
+        """
+        if price_rows.empty:
+            return True
+        if pattern in ("single_lookup", "cross_payer"):
+            if "negotiated_dollar" in price_rows.columns:
+                return price_rows["negotiated_dollar"].dropna().empty
+        if pattern == "cash_price":
+            if "cash_price" in price_rows.columns:
+                return price_rows["cash_price"].dropna().empty
+        return False
+
+    # ─────────────────────────────────────────────────────────────────────
+    # End of 6.3 helpers
+    # ─────────────────────────────────────────────────────────────────────
 
     # ── Steps 2 + 3 ──────────────────────────────────────────────────────────
     def _execute_and_gather(
@@ -573,9 +800,23 @@ class AnswerGenerator:
         ).fetchdf()
         latency_sql = (time.time() - t0) * 1000
 
+        # Bug 2 fix: payer_overview previously bypassed detect_rules entirely.
+        # Now we run rule detection on the metadata + payer_dir so RULE_7
+        # (no negotiated rates) and RULE_6 (sparse payer) can fire for this
+        # pattern. price_rows is empty by design — payer_overview doesn't
+        # query canonical_prices.
+        rules_fired = detect_rules(pd.DataFrame(), metadata, payer_dir)
+        if rules_fired:
+            log.info(f"  payer_overview rules: {rules_fired}")
+
+        # Inject NULL-recommendation rules if RULE_9/10 fired (rare for
+        # payer_overview but cheap to handle uniformly with other patterns).
+        null_rules_text = _build_null_recommendation_rules(rules_fired)
+
         system_prompt = build_system_prompt(
             price_rows=pd.DataFrame(), meta_row=metadata, payer_dir=payer_dir,
             canonical_name="(all procedures — payer overview)", cpt_code="N/A",
+            extra_rules=null_rules_text,
         )
         t1 = time.time()
         try:
@@ -593,9 +834,11 @@ class AnswerGenerator:
             answer=ans, cpt_code="N/A", canonical_name="payer overview",
             query_pattern="payer_overview", price_row_count=0,
             price_table=_format_display_table(payer_dir),
+            rules_fired=rules_fired,
             latency_sql_ms=round(latency_sql, 1),
             latency_llm_ms=round(latency_llm, 1),
             full_question=user_question,
+            hospital_in_dataset=self._hospital_in_dataset(hospital),
         )
 
     # ── Main entry point ──────────────────────────────────────────────────────
@@ -662,7 +905,45 @@ class AnswerGenerator:
         if rules_fired:
             log.info(f"Rules triggered: {rules_fired}")
 
+        # ─────────────────────────────────────────────────────────────────────
+        # 6.3 — CROSS-HOSPITAL FALLBACK
+        # Trigger when primary query returned empty OR all-null rates AND the
+        # queried hospital is in our dataset. Otherwise (e.g., "Mayo") we
+        # surface a clean "not in dataset" message instead.
+        # ─────────────────────────────────────────────────────────────────────
+        same_hospital_other_payers: Optional[pd.DataFrame] = None
+        other_hospitals:            Optional[pd.DataFrame] = None
+        hospital_in_dataset = self._hospital_in_dataset(hospital) if hospital else True
+
+        should_fallback = self._should_fire_fallback(price_rows, canonical_pattern)
+        if should_fallback and code:
+            if hospital and not hospital_in_dataset:
+                log.info(f"  6.3 fallback: hospital '{hospital}' not in dataset — skipping alternatives.")
+            else:
+                log.info(f"  6.3 fallback: empty/all-null result, gathering alternatives for code={code}")
+
+                # Tier 1: same hospital, other payers (single_lookup only)
+                if canonical_pattern == "single_lookup" and hospital and payer:
+                    same_hospital_other_payers = self._find_same_hospital_other_payers(
+                        code=code, hospital=hospital, excluded_payer=payer
+                    )
+                    if not same_hospital_other_payers.empty:
+                        log.info(f"  Tier 1: {len(same_hospital_other_payers)} other payers at same hospital")
+                    else:
+                        same_hospital_other_payers = None  # normalize to None
+
+                # Tier 2: other hospitals with same code
+                fallback_column = "cash_price" if canonical_pattern == "cash_price" else "negotiated_dollar"
+                other_hospitals = self._find_other_hospitals(
+                    code=code, excluded_hospital=hospital, column=fallback_column,
+                )
+                if not other_hospitals.empty:
+                    log.info(f"  Tier 2: {len(other_hospitals)} other hospitals with this code")
+                else:
+                    other_hospitals = None
+
         # Build system prompt — inject NULL-specific rules if triggered (Issue 5)
+        # Plus 6.3 fallback blocks if alternatives were found.
         null_rules_text = _build_null_recommendation_rules(rules_fired)
         system_prompt = build_system_prompt(
             price_rows=price_rows,
@@ -670,7 +951,9 @@ class AnswerGenerator:
             payer_dir=payer_dir,
             canonical_name=canonical_name,
             cpt_code=code or "N/A",
-            extra_rules=null_rules_text,   # injected into prompt only when needed
+            extra_rules=null_rules_text,
+            same_hospital_other_payers=same_hospital_other_payers,
+            other_hospitals=other_hospitals,
         )
 
         t1 = time.time()
@@ -688,6 +971,22 @@ class AnswerGenerator:
         latency_llm = (time.time() - t1) * 1000
         log.info(f"TableGPT2 responded in {latency_llm:.0f}ms")
 
+        # ─────────────────────────────────────────────────────────────────────
+        # 6.3 POST-PROCESSING CHECK
+        # If we gave the model fallback alternatives but it didn't mention any,
+        # append a deterministic block. Trust TableGPT first; backstop second.
+        # ─────────────────────────────────────────────────────────────────────
+        fallback_appended = False
+        has_alternatives = (same_hospital_other_payers is not None) or (other_hospitals is not None)
+        if has_alternatives and not error:
+            if not _answer_mentions_alternatives(ans, same_hospital_other_payers, other_hospitals):
+                log.warning(
+                    "  Model did not mention any of the fallback alternatives — "
+                    "appending structured fallback block."
+                )
+                ans = _append_structured_fallback(ans, same_hospital_other_payers, other_hospitals)
+                fallback_appended = True
+
         return AnswerResult(
             answer=ans,
             cpt_code=code or "N/A",
@@ -701,4 +1000,9 @@ class AnswerGenerator:
             sql_used=sql_used,
             full_question=user_question,   # Issue 2
             error=error,
+            # 6.3 fields
+            hospital_in_dataset=hospital_in_dataset,
+            same_hospital_other_payers=same_hospital_other_payers,
+            other_hospitals=other_hospitals,
+            fallback_appended=fallback_appended,
         )

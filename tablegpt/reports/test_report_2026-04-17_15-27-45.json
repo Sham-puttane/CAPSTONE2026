@@ -1,0 +1,1861 @@
+{
+  "run_id": "2026-04-17_15-27-45",
+  "timestamp": "2026-04-17T15:34:38.680747",
+  "groups_run": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "skip_model": false,
+  "summary": {
+    "total": 47,
+    "passed": 37,
+    "failed": 9,
+    "warned": 0,
+    "skipped": 1,
+    "total_time_s": 412.8
+  },
+  "probes": {
+    "single_row": {
+      "hospital": "HONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER",
+      "code": "50525",
+      "payer": "ADMINISTRATIVE CONCEPTS"
+    },
+    "no_negotiated_hospital": "HAVASU REGIONAL MEDICAL CENTER",
+    "no_cash_hospital": "LA PAZ REGIONAL",
+    "many_payers_hospital": {
+      "hospital": "CANYON VISTA MEDICAL CENTER",
+      "payer_count": 59
+    },
+    "sparse_payer": {
+      "hospital": "BANNER - UNIVERSITY MEDICAL CENTER TUCSON",
+      "payer": "Emerging Therapy Solutions, Inc",
+      "row_count": 1
+    },
+    "all_neg_exceeds": {
+      "hospital": "HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER",
+      "code": "30000",
+      "count": 53
+    },
+    "extreme_variation": {
+      "hospital": "PHOENIX CHILDREN'S HOSPITAL",
+      "code": "J7510",
+      "lo": 0.01,
+      "hi": 38400000.0,
+      "ratio": 3840000000.0
+    },
+    "facility_and_professional": {
+      "hospital": "VERDE VALLEY MEDICAL CENTER",
+      "code": "93503",
+      "payer": "University of Arizona Health Plans"
+    },
+    "estimated_amount_case": {
+      "hospital": "HONORHEALTH DEER VALLEY MEDICAL CENTER",
+      "code": "72149",
+      "payer": "Cigna"
+    },
+    "banner_hospitals": [
+      "BANNER - UNIVERSITY MEDICAL CENTER PHOENIX CAMPUS",
+      "BANNER - UNIVERSITY MEDICAL CENTER TUCSON",
+      "BANNER BAYWOOD MEDICAL CENTER",
+      "BANNER BEHAVIORAL HEALTH HOSPITAL",
+      "BANNER BOSWELL MEDICAL CENTER",
+      "BANNER CASA GRANDE MEDICAL CENTER",
+      "BANNER CHILDREN'S AT DESERT",
+      "BANNER DEL E. WEBB MEDICAL CENTER",
+      "BANNER DESERT MEDICAL CENTER",
+      "BANNER ESTRELLA MEDICAL CENTER",
+      "BANNER GATEWAY MEDICAL CENTER",
+      "BANNER GOLDFIELD MEDICAL CENTER",
+      "BANNER HEART HOSPITAL",
+      "BANNER IRONWOOD MEDICAL CENTER",
+      "BANNER OCOTILLO MEDICAL CENTER",
+      "BANNER PAGE HOSPITAL",
+      "BANNER PAYSON REGIONAL",
+      "BANNER THUNDERBIRD MEDICAL CENTER",
+      "BANNER-UNIVERSITY MEDICAL CENTER SOUTH CAMPUS"
+    ],
+    "niche_payer": {
+      "payer": "First Choice Health Network",
+      "n_hospitals": 2
+    },
+    "stats": {
+      "total_rows": 25314428,
+      "unique_hospitals": 72,
+      "unique_payers": 197,
+      "unique_codes": 18577
+    }
+  },
+  "cells": [
+    {
+      "test_id": "C1",
+      "group": "input_integrity",
+      "description": "Canonical hospital name resolves to \u22651 row",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "all_canonical_hospitals_resolve": true
+      },
+      "observed": {
+        "sample": [
+          {
+            "hospital": "ABRAZO ARIZONA HEART HOSPITAL",
+            "rows": 425687
+          },
+          {
+            "hospital": "ABRAZO ARROWHEAD CAMPUS",
+            "rows": 270940
+          },
+          {
+            "hospital": "ABRAZO CAVE CREEK HOSPITAL",
+            "rows": 275914
+          },
+          {
+            "hospital": "ABRAZO CENTRAL CAMPUS",
+            "rows": 457784
+          },
+          {
+            "hospital": "ABRAZO SCOTTSDALE CAMPUS",
+            "rows": 276256
+          }
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "C2",
+      "group": "input_integrity",
+      "description": "Canonical payer names resolve to \u22651 row",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "all_canonical_payers_resolve": true
+      },
+      "observed": {
+        "sample": [
+          {
+            "payer": "Aetna",
+            "rows": 2275103
+          },
+          {
+            "payer": "Cigna",
+            "rows": 2150226
+          },
+          {
+            "payer": "UnitedHealthcare",
+            "rows": 2823018
+          },
+          {
+            "payer": "Blue Cross Blue Shield AZ",
+            "rows": 4426155
+          }
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "C3",
+      "group": "input_integrity",
+      "description": "Hospitals with shared prefix are distinct (Banner Desert vs Banner Baywood)",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "each_banner_hospital_has_own_source": true
+      },
+      "observed": {
+        "files_per_hospital": [
+          {
+            "hospital_name": "BANNER BAYWOOD MEDICAL CENTER",
+            "n_files": 1
+          },
+          {
+            "hospital_name": "BANNER - UNIVERSITY MEDICAL CENTER PHOENIX CAMPUS",
+            "n_files": 1
+          },
+          {
+            "hospital_name": "BANNER - UNIVERSITY MEDICAL CENTER TUCSON",
+            "n_files": 1
+          }
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "C4",
+      "group": "input_integrity",
+      "description": "Empty string payer on single_lookup raises ValueError",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {},
+      "observed": {
+        "error_msg": "Pattern 'single_lookup' requires ['code', 'hospital', 'payer']. Missing or empty: ['payer']"
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "C5",
+      "group": "input_integrity",
+      "description": "Unknown pattern raises ValueError",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {},
+      "observed": {},
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "C6",
+      "group": "input_integrity",
+      "description": "Ananya's pattern names translate to canonical names",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "canonical": "cross_payer"
+      },
+      "observed": {
+        "canonical": "cross_payer"
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "C7",
+      "group": "input_integrity",
+      "description": "CPT code as integer \u2014 document current behavior",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {},
+      "observed": {
+        "error_type": "AttributeError",
+        "msg": "'int' object has no attribute 'strip'"
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "C8",
+      "group": "input_integrity",
+      "description": "Anesthesia-range CPT code (00100-01999) is retrievable",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "anesthesia_codes_present": true
+      },
+      "observed": {
+        "sample": [
+          {
+            "code": "00100",
+            "n": 110
+          },
+          {
+            "code": "00322",
+            "n": 110
+          },
+          {
+            "code": "00702",
+            "n": 110
+          }
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "A1",
+      "group": "pattern_x_shape",
+      "description": "single_lookup happy path \u2014 Aetna colonoscopy at Banner Desert",
+      "question": "How much does Aetna pay for colonoscopy at Banner Desert?",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) at Banner Desert with Aetna: 3 price row(s) found.",
+      "answer": "Aetna pays different amounts for colonoscopy at Banner Desert Medical Center depending on the plan. Here are the negotiated rates for each plan:\n\n- Aetna / Broad Network: $1,267.00\n- Aetna / Designated Group: $1,077.00\n- Aetna / Joint Venture: $1,014.00\n\nThese rates represent the amount Aetna actually pays the hospital for the procedure after negotiations. The negotiated rate is the most important price for insured consumers as it reflects the discounted amount paid by the insurance company.\n\nFor comparison, the lowest negotiated rate is $1,014.00, which is for the Aetna / Joint Venture plan.\n\nSource: banner7.csv, rows 28238-42424",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nBANNER DESERT MEDICAL CENTER,Aetna,Broad Network,outpatient,facility,\"$1,267.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Designated Group,outpatient,facility,\"$1,077.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Joint Venture,outpatient,facility,\"$1,014.00\",not published,not published,not published,case rate,\u2014\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "single_lookup",
+        "hospital": "Banner Desert",
+        "payer": "Aetna",
+        "user_question": "How much does Aetna pay for colonoscopy at Banner Desert?"
+      },
+      "expected": {
+        "min_rows": 1
+      },
+      "observed": {
+        "price_row_count": 3,
+        "rules_fired": [
+          "RULE_5_MULTIPLE_PRICES",
+          "RULE_9_GROSS_NULL_ALL"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 2592.4,
+        "latency_llm_ms": 11011.0,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_9_GROSS_NULL_ALL']"
+      ]
+    },
+    {
+      "test_id": "A2",
+      "group": "pattern_x_shape",
+      "description": "single_lookup zero-results \u2014 nonexistent CPT",
+      "question": "How much does Aetna pay for CPT 99999 at Banner Desert?",
+      "ground_truth": "No pricing data found for HC CARIS BLOCK HANDLING CHARGE (CPT 99999) at Banner Desert with Aetna .",
+      "answer": "Aetna does not have published pricing for CPT 99999 at Banner Desert Medical Center. However, several other payers at this hospital do have rates for this procedure. These include Blue Cross Blue Shield AZ, UnitedHealthcare, Cigna, Health Net, Health Choice Arizona, and more. Consumers should check with their specific insurance provider for detailed pricing information.",
+      "contexts": [],
+      "inputs": {
+        "code": "99999",
+        "query_pattern": "single_lookup",
+        "hospital": "Banner Desert",
+        "payer": "Aetna",
+        "user_question": "How much does Aetna pay for CPT 99999 at Banner Desert?"
+      },
+      "expected": {
+        "exact_rows": 0,
+        "rules_must_fire": [
+          "RULE_3_ZERO_RESULTS"
+        ]
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 80.7,
+        "latency_llm_ms": 2786.3,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "A3",
+      "group": "pattern_x_shape",
+      "description": "single_lookup with exactly 1 row \u2014 code 50525",
+      "question": "What does ADMINISTRATIVE CONCEPTS pay for CPT 50525 at HONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER?",
+      "ground_truth": "For Close nephrovisceral fistula (CPT 50525) at HONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER with ADMINISTRATIVE CONCEPTS: 1 price row(s) found.",
+      "answer": "ADMINISTRATIVE CONCEPTS pays $1,396.25 for CPT 50525 at HONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER. This is the negotiated rate, which is the actual amount the insurance company agrees to pay the hospital for this procedure. The gross charge for this procedure is $4,143.78, and the cash price (self-pay price) is $2,071.89.\n\nSource: hh7.csv, row 8379",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nHONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER,ADMINISTRATIVE CONCEPTS,ACI-ADMINISTRATIVE CONCEPTS,outpatient,PROVIDER,\"$1,396.25\",\"$4,143.78\",\"$2,071.89\",not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "50525",
+        "query_pattern": "single_lookup",
+        "hospital": "HONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER",
+        "payer": "ADMINISTRATIVE CONCEPTS",
+        "user_question": "What does ADMINISTRATIVE CONCEPTS pay for CPT 50525 at HONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER?"
+      },
+      "expected": {
+        "exact_rows": 1
+      },
+      "observed": {
+        "price_row_count": 1,
+        "rules_fired": [],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 464.6,
+        "latency_llm_ms": 3943.9,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "A4",
+      "group": "pattern_x_shape",
+      "description": "single_lookup with many plans \u2014 C-section BCBS at Yuma",
+      "question": "What does Blue Cross Blue Shield pay for a C-section at Yuma Regional?",
+      "ground_truth": "For Cesarean delivery (CPT 59510) at Yuma Regional with Blue Cross: 14 price row(s) found.",
+      "answer": "Blue Cross Blue Shield pays different amounts for a C-section at Yuma Regional depending on the plan. Here are the negotiated rates for various plans:\n\n- BCBS-NF_90: $3,158.18\n- BCBS-NF_100: $3,509.09\n- BCBS-F_80: $2,807.27\n- BCBS-NF_80: $2,807.27\n- BCBS-NF_87: $3,052.91\n- BCBS-F_70: $2,456.36\n- BCBS-NF_60: $2,105.45\n- BCBS-F_87: $3,052.91\n- BCBS-F_100: $3,509.09\n- BCBS-F_60: $2,105.45\n- BCBS-F_90: $3,158.18\n- BCBS-NF_70: $2,456.36\n- BCBS-NF_63: $2,210.73\n- BCBS-F_63: $2,210.73\n\nThese rates are all negotiated amounts that Blue Cross Blue Shield pays for a C-section at Yuma Regional Medical Center. The gross charge for this procedure is consistently $6,307.00 across all plans, while the cash price is $4,099.55. \n\nSource: onvida.csv, rows 622976-622989",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_90,outpatient,Professional,\"$3,158.18\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_100,outpatient,Professional,\"$3,509.09\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_80,outpatient,Professional,\"$2,807.27\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_80,outpatient,Professional,\"$2,807.27\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_87,outpatient,Professional,\"$3,052.91\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_70,outpatient,Professional,\"$2,456.36\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_60,outpatient,Professional,\"$2,105.45\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_87,outpatient,Professional,\"$3,052.91\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_100,outpatient,Professional,\"$3,509.09\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_60,outpatient,Professional,\"$2,105.45\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_90,outpatient,Professional,\"$3,158.18\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_70,outpatient,Professional,\"$2,456.36\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_63,outpatient,Professional,\"$2,210.73\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_63,outpatient,Professional,\"$2,210.73\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "59510",
+        "query_pattern": "single_lookup",
+        "hospital": "Yuma Regional",
+        "payer": "Blue Cross",
+        "user_question": "What does Blue Cross Blue Shield pay for a C-section at Yuma Regional?"
+      },
+      "expected": {
+        "min_rows": 5,
+        "rules_must_fire": [
+          "RULE_5_MULTIPLE_PRICES"
+        ]
+      },
+      "observed": {
+        "price_row_count": 14,
+        "rules_fired": [
+          "RULE_5_MULTIPLE_PRICES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 3158.3,
+        "latency_llm_ms": 12932.0,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "A5",
+      "group": "pattern_x_shape",
+      "description": "single_lookup at HAVASU REGIONAL MEDICAL CENTER \u2014 has_negotiated=False",
+      "question": "What does Aetna pay for colonoscopy at HAVASU REGIONAL MEDICAL CENTER?",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) at HAVASU REGIONAL MEDICAL CENTER with Aetna: 2 price row(s) found.",
+      "answer": "Aetna pays $7,199.42 for a colonoscopy at HAVASU REGIONAL MEDICAL CENTER. This is the negotiated rate, which is the actual amount the insurance company agrees to pay the hospital for this procedure. The gross charge for this procedure is $10,525.47, and the cash price (self-pay rate) is $6,315.28. \n\nNote: The negotiated rate for Aetna at HAVASU REGIONAL MEDICAL CENTER exceeds the hospital's published gross charge, which can occur with certain contract structures and does not necessarily mean there is an error. \n\nSource: havasu.csv, row 279",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nHAVASU REGIONAL MEDICAL CENTER,Aetna,Aetna,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$7,199.42\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Aetna,Aetna Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,269.25\",fee schedule,\u2014\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "single_lookup",
+        "hospital": "HAVASU REGIONAL MEDICAL CENTER",
+        "payer": "Aetna",
+        "user_question": "What does Aetna pay for colonoscopy at HAVASU REGIONAL MEDICAL CENTER?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_7_NO_NEGOTIATED_RATES"
+        ]
+      },
+      "observed": {
+        "price_row_count": 2,
+        "rules_fired": [
+          "RULE_10_NEGOTIATED_NULL_ALL",
+          "RULE_7_NO_NEGOTIATED_RATES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 618.7,
+        "latency_llm_ms": 4875.3,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_10_NEGOTIATED_NULL_ALL', 'RULE_7_NO_NEGOTIATED_RATES']"
+      ]
+    },
+    {
+      "test_id": "A6",
+      "group": "pattern_x_shape",
+      "description": "cross_payer happy path \u2014 colonoscopy at Banner Desert",
+      "question": "Which payer has the lowest rate for colonoscopy at Banner Desert?",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) at Banner Desert: 16 payer rows returned.",
+      "answer": "The payer with the lowest rate for a colonoscopy at Banner Desert Medical Center is Medicaid, through various programs such as Health Choice Arizona, Health Net, Mercy Care, Banner Health Plan, and Arizona Physicians IPA. All these programs have a negotiated rate of $751.80.\n\nFor insured consumers, the negotiated rate of $751.80 is the lowest available rate at Banner Desert Medical Center for a colonoscopy. This rate applies to Medicaid programs, which include Health Choice Arizona, Health Net, Mercy Care, Banner Health Plan, and Arizona Physicians IPA.\n\nIf you have questions about other payers or need more detailed information, feel free to ask!",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nBANNER DESERT MEDICAL CENTER,Health Choice Arizona,Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Health Net,Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Mercy Care,Mercy Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Banner Health Plan,AZ Medicaid - AHCCCS,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Arizona Physicians IPA,Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Joint Venture,outpatient,facility,\"$1,014.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Designated Group,outpatient,facility,\"$1,077.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Broad Network,outpatient,facility,\"$1,267.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBSAZ MaricopaFocus,outpatient,facility,\"$3,268.08\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BXBSAZ Neighborhood,outpatient,facility,\"$3,268.08\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBSAZ Alliance/Blue HPN,outpatient,facility,\"$3,485.96\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BXBSAZ Alliance CHS,outpatient,facility,\"$3,660.23\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,Medicare Supplemental Senior Preferred,outpatient,facility,\"$4,357.45\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,Commercial,outpatient,facility,\"$4,357.45\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBSAZ Workers Comp,outpatient,facility,\"$4,357.45\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,TRICARE,Tricare,outpatient,facility,not published,not published,not published,\"$2,258.11\",other,\u2014\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cross_payer",
+        "hospital": "Banner Desert",
+        "payer": null,
+        "user_question": "Which payer has the lowest rate for colonoscopy at Banner Desert?"
+      },
+      "expected": {
+        "min_rows": 3
+      },
+      "observed": {
+        "price_row_count": 16,
+        "rules_fired": [
+          "RULE_5_MULTIPLE_PRICES",
+          "RULE_9_GROSS_NULL_ALL"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 718.9,
+        "latency_llm_ms": 5048.1,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_9_GROSS_NULL_ALL']"
+      ]
+    },
+    {
+      "test_id": "A7",
+      "group": "pattern_x_shape",
+      "description": "cross_payer sparse \u2014 Emerging Therapy Solutions, Inc at BANNER - UNIVERSITY MEDICAL CENTER TUCSON (1 rows)",
+      "question": "What does it cost for colonoscopy at BANNER - UNIVERSITY MEDICAL CENTER TUCSON?",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) at BANNER - UNIVERSITY MEDICAL CENTER TUCSON: 15 payer rows returned.",
+      "answer": "The cost for a colonoscopy at BANNER - UNIVERSITY MEDICAL CENTER TUCSON varies depending on the insurance plan and whether the patient is insured or uninsured. Here are some key points:\n\n- **Insured Consumers:** The negotiated rates for various insurance plans range from $751.80 to $3,717.58. These rates are the amounts the hospital agrees to accept from insurance companies after negotiations. For example, Aetna offers rates between $1,039.00 and $1,299.00, while Blue Cross Blue Shield AZ offers rates between $2,788.18 and $3,717.58.\n\n- **Uninsured Consumers:** The cash price, which is the price for patients without insurance or those paying out of pocket, is not directly provided in the data. However, it is often significantly lower than the gross charge. If you need the exact cash price, you should contact the hospital's billing department and ask for the \"self-pay discount\" or \"uninsured rate.\"\n\n- **Gross Charge:** The gross charge (list price) is also not published for this procedure at BANNER - UNIVERSITY MEDICAL CENTER TUCSON. This means we cannot determine the starting reference price before any discounts. If you are interested in comparing prices across different hospitals, you might consider looking at other hospitals in the dataset that do publish list prices.\n\nFor more detailed information, you can contact the hospital directly to inquire about the specific rates for your insurance plan and to get the cash price for uninsured patients. \n\nSource: banner2.csv, rows 40325-419740",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Mercy Care,Mercy Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Arizona Physicians IPA,Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Health Choice Arizona,Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Banner Health Plan,AZ Medicaid - AHCCCS,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Health Net,Medicaid,outpatient,facility,$751.80,not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Aetna,Joint Venture,outpatient,facility,\"$1,039.00\",not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Aetna,Designated Group,outpatient,facility,\"$1,169.00\",not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Aetna,Broad Network,outpatient,facility,\"$1,299.00\",not published,not published,not published,case rate,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Blue Cross Blue Shield AZ,BXBSAZ Neighborhood,outpatient,facility,\"$2,788.18\",not published,not published,not published,fee schedule,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Blue Cross Blue Shield AZ,BCBSAZ Alliance/Blue HPN,outpatient,facility,\"$2,974.06\",not published,not published,not published,fee schedule,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Blue Cross Blue Shield AZ,BXBSAZ Alliance CHS,outpatient,facility,\"$3,122.77\",not published,not published,not published,fee schedule,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Blue Cross Blue Shield AZ,Commercial,outpatient,facility,\"$3,717.58\",not published,not published,not published,fee schedule,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Blue Cross Blue Shield AZ,BCBSAZ Workers Comp,outpatient,facility,\"$3,717.58\",not published,not published,not published,fee schedule,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,Blue Cross Blue Shield AZ,Medicare Supplemental Senior Preferred,outpatient,facility,\"$3,717.58\",not published,not published,not published,fee schedule,\u2014\nBANNER - UNIVERSITY MEDICAL CENTER TUCSON,TRICARE,Tricare,outpatient,facility,not published,not published,not published,\"$1,950.27\",other,\u2014\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cross_payer",
+        "hospital": "BANNER - UNIVERSITY MEDICAL CENTER TUCSON",
+        "payer": null,
+        "user_question": "What does it cost for colonoscopy at BANNER - UNIVERSITY MEDICAL CENTER TUCSON?"
+      },
+      "expected": {},
+      "observed": {
+        "price_row_count": 15,
+        "rules_fired": [
+          "RULE_5_MULTIPLE_PRICES",
+          "RULE_9_GROSS_NULL_ALL",
+          "RULE_6_SPARSE_PAYER"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 746.3,
+        "latency_llm_ms": 11993.2,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_6_SPARSE_PAYER']"
+      ]
+    },
+    {
+      "test_id": "A8",
+      "group": "pattern_x_shape",
+      "description": "cross_hospital 50-row stress test \u2014 mammogram Cigna statewide",
+      "question": "Which Arizona hospital has the lowest Cigna rate for a mammogram?",
+      "ground_truth": "For Scr mammo bi incl cad (CPT 77067) with Cigna: 50 hospital rows returned.",
+      "answer": "The lowest Cigna rate for a mammogram in Arizona is $12.40. This rate is offered by Northern Cochise Community Hospital under the Medicare Advantage plan. \n\nSource: northern_cochise.csv, verde.csv, nw2.csv, oro.csv, nw1.csv, onvida.csv, banner13.csv, yavapai.csv, banner14.csv, dig3.csv, city.csv, valleywise.csv, st2.csv, mercy.csv, king.csv, rows 7408-660465",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Medicare Advantage,outpatient,facility,$12.40,$20.00,$12.00,$12.40,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,inpatient,facility,$18.00,$20.00,$12.00,$18.00,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,outpatient,facility,$18.00,$20.00,$12.00,$18.00,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,outpatient,facility,$31.50,$35.00,$17.50,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,inpatient,facility,$31.50,$35.00,$17.50,not published,percent of total billed charges,False\nNORTHWEST MEDICAL CENTER HOUGHTON,Cigna,NODE Cigna Healthspring MC ADV,outpatient,facility,$42.79,$803.31,$144.60,not published,fee schedule,False\nORO VALLEY HOSPITAL,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$42.79,$803.31,$192.79,not published,fee schedule,False\nNORTHWEST MEDICAL CENTER,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$42.79,$803.31,$192.79,not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-MLPFN,outpatient,Professional,$43.62,$58.00,$37.70,not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-MLPF,outpatient,Professional,$43.62,$58.00,$37.70,not published,fee schedule,False\nBANNER PAGE HOSPITAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$52.47,$99.00,$43.96,not published,percent of total billed charges,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-PF,outpatient,Professional,$59.48,$58.00,$37.70,not published,fee schedule,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-PN,outpatient,Professional,$59.48,$58.00,$37.70,not published,fee schedule,True\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016IFP,outpatient,,$68.00,$80.00,$59.36,not published,fee schedule,False\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016All Other Plans,outpatient,,$69.84,$80.00,$59.36,not published,fee schedule,False\nNORTHWEST MEDICAL CENTER,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$85.57,\"$1,203.38\",$288.81,not published,fee schedule,False\nORO VALLEY HOSPITAL,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$85.57,\"$1,203.38\",$288.81,not published,fee schedule,False\nNORTHWEST MEDICAL CENTER HOUGHTON,Cigna,NODE Cigna Healthspring MC ADV,outpatient,facility,$85.57,\"$1,203.38\",$216.61,not published,fee schedule,False\nBANNER PAYSON REGIONAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$86.92,$212.00,$165.57,not published,percent of total billed charges,False\nBANNER PAGE HOSPITAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,outpatient,facility,$91.18,$99.00,$43.96,not published,percent of total billed charges,False\nBANNER PAGE HOSPITAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,inpatient,facility,$91.18,$99.00,$43.96,not published,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Medicare Advantage,outpatient,facility,$106.02,$171.00,$102.60,$106.02,percent of total billed charges,False\nDIGNITY HEALTH CHANDLER REGIONAL MEDICAL CENTER,Cigna,Medicare\u2016All Plans,outpatient,,$121.84,$680.00,$182.24,not published,fee schedule,False\nCITY OF HOPE PHOENIX CANCER HOSPITAL,Cigna,All HMO Plans,outpatient,,$130.02,$394.00,$177.30,not published,percent of total billed charges,False\nBANNER PAGE HOSPITAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$131.97,$249.00,$155.13,not published,percent of total billed charges,False\nVALLEYWISE HEALTH MEDICAL CENTER,Cigna,ALL PRODUCTS,outpatient,Professional,$143.62,$587.00,not published,not published,fee schedule,False\nVALLEYWISE HEALTH MEDICAL CENTER,Cigna,PHYSICIAN,outpatient,Professional,$146.49,$587.00,not published,not published,fee schedule,False\nCITY OF HOPE PHOENIX CANCER HOSPITAL,Cigna,All HMO Plans,outpatient,,$152.79,$463.00,$208.35,not published,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,outpatient,facility,$153.90,$171.00,$102.60,$153.90,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,inpatient,facility,$153.90,$171.00,$102.60,$153.90,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,inpatient,facility,$161.67,$179.63,$89.82,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,outpatient,facility,$161.67,$179.63,$89.82,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,outpatient,facility,$162.54,$180.60,$90.30,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,inpatient,facility,$162.54,$180.60,$90.30,not published,percent of total billed charges,False\nBANNER PAYSON REGIONAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,inpatient,facility,$168.75,$212.00,$165.57,not published,percent of total billed charges,False\nBANNER PAYSON REGIONAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,outpatient,facility,$168.75,$212.00,$165.57,not published,percent of total billed charges,False\nCITY OF HOPE PHOENIX CANCER HOSPITAL,Cigna,All PPO Plans,outpatient,,$183.60,$394.00,$177.30,not published,percent of total billed charges,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016LifeSource,outpatient,,$190.85,$347.00,$132.56,not published,fee schedule,False\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016IFP,outpatient,,$192.10,$226.00,$167.70,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$631.00,$241.05,not published,fee schedule,False\nDIGNITY HEALTH CHANDLER REGIONAL MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$680.00,$182.24,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$347.00,$132.56,not published,fee schedule,False\nMERCY GILBERT MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$680.00,$167.28,not published,fee schedule,False\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016All Other Plans,outpatient,,$197.30,$226.00,$167.70,not published,fee schedule,False\nBANNER PAGE HOSPITAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$198.22,$374.00,$233.00,not published,percent of total billed charges,False\nKINGMAN REGIONAL MEDICAL CENTER,Cigna,CIGNA-ALL PLANS,outpatient,\u2014,$200.83,$123.00,$43.05,not published,fee schedule,True\nDIGNITY HEALTH CHANDLER REGIONAL MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$680.00,$182.24,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$347.00,$132.56,not published,fee schedule,False\nMERCY GILBERT MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$680.00,$167.28,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$631.00,$241.05,not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "77067",
+        "query_pattern": "cross_hospital",
+        "hospital": null,
+        "payer": "Cigna",
+        "user_question": "Which Arizona hospital has the lowest Cigna rate for a mammogram?"
+      },
+      "expected": {
+        "min_rows": 10
+      },
+      "observed": {
+        "price_row_count": 50,
+        "rules_fired": [
+          "RULE_1_RATE_EXCEEDS_GROSS",
+          "RULE_5_MULTIPLE_PRICES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND payer_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 1404.4,
+        "latency_llm_ms": 5730.3,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_1_RATE_EXCEEDS_GROSS', 'RULE_5_MULTIPLE_PRICES']"
+      ]
+    },
+    {
+      "test_id": "A9",
+      "group": "pattern_x_shape",
+      "description": "cross_payer where all rows have neg>gross \u2014 code 30000",
+      "question": "What do payers pay for CPT 30000 at HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER?",
+      "ground_truth": "For Drainage of nose lesion (CPT 30000) at HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER: 50 payer rows returned.",
+      "answer": "At HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER, the negotiated rate for CPT 30000 (Drainage of nose lesion) varies depending on the payer. Here are the negotiated rates for various payers:\n\n- Medicare: $117.34\n- TRICARE: $117.34\n- HEALTH MGT NTWRK, INC.: $117.34\n- Health Net: $117.34\n- Arizona Complete Health: $117.34\n- Arizona Foundation for Medical Care: $117.34\n- ADMINISTRATIVE CONCEPTS: $117.34\n- MultiPlan: $117.34\n- TRICARE: $117.34\n\nThe gross charge for this procedure is $349.29, and the cash price is $174.65. The negotiated rates are generally lower than the gross charge, indicating that payers receive a discount for this procedure.\n\nNote: The negotiated rate for Aetna is slightly higher at $124.94. If you need more detailed information or have specific questions about these rates, feel free to ask!",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BOON GROUP/TRIBAL-CARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,WELLCARE VALUE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,VHA OFFICE OF COMMUNITY CARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,HUMANA MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,FEDERAL VA MEDICAL CENTER,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,CAREMORE HEALTH PLAN,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE OVERSEAS AND CADETS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE WEST REGION,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,CARE FIRST HEALTH PLAN MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MERCY CARE ADVANTAGE MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BANNER UNIVERSITY HEALTH PLAN MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,\"HEALTH MGT NTWRK,INC.\",\"HEALTH MGT NTWRK, INC.\",outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Health Net,TRICARE WEST REGION HNFS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,WELLCARE BY ALLWELL,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,UHC WEST MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Arizona Complete Health,AMBETTER FROM AZ COMPLETE HEALTH,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,MultiPlan,MULTIPLAN PHCS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE SOUTH REGION,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MARICOPA INTEGRATED HEALTH SYSTEM,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BLUE CROSS ADVANTAGE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE UNICARE SECURITY CHC,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,OPTUM CARE NETWORK,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,UHC MEDICARE SOLUTIONS MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRIWEST VA CCN CLAIMS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,HUMANA MILITARY HEALTHCARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,MultiPlan,BEECH ST,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE UHC SEC HORIZON DIR,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE FOR LIFE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE ADVANTRA FREEDOM COV,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE NORTH REGION,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Arizona Foundation for Medical Care,ARIZONA FOUNDATION FOR MEDICAL CARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,\"IMPERIAL INSURANCE COMPANY OF TEXAS,INC\",outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MOLINA COMPLETE CARE ADVANTAGE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE UHC AARP,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE/CHAMPVA SPLMNTL,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BLUEPATHWAY HMO ADV AZPCP,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE ADV UCARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,AETNA MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Health Net,AMBETTER,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,ADMINISTRATIVE CONCEPTS,ACI-ADMINISTRATIVE CONCEPTS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,COVENTRY ADVANTRA PPO,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,ASSURANT HEALTH/ASA,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA HMO QPOS,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,ASSURANT HEALTH,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,COVENTRY,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA OTHER,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA NON CONTRACTED/NARROW NETWORK,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "30000",
+        "query_pattern": "cross_payer",
+        "hospital": "HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER",
+        "payer": null,
+        "user_question": "What do payers pay for CPT 30000 at HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_1_RATE_EXCEEDS_GROSS"
+        ]
+      },
+      "observed": {
+        "price_row_count": 50,
+        "rules_fired": [],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 998.4,
+        "latency_llm_ms": 12065.7,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "FAIL",
+      "failure_reason": "expected rule RULE_1_RATE_EXCEEDS_GROSS not fired",
+      "notes": []
+    },
+    {
+      "test_id": "A10",
+      "group": "pattern_x_shape",
+      "description": "cross_hospital happy \u2014 Aetna colonoscopy statewide",
+      "question": "Which hospital has the lowest Aetna rate for colonoscopy?",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) with Aetna: 50 hospital rows returned.",
+      "answer": "The hospital with the lowest Aetna rate for colonoscopy is **ONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER**. The negotiated rate for Aetna at this hospital is $161.64, which is significantly lower than the rates at other hospitals listed in the data.\n\nSource: onvida.csv, hh5.csv, hh1.csv, hh4.csv, hh6.csv, hh3.csv, hh7.csv, hh2.csv, hh8.csv, hh9.csv, rows 2872-588809",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Aetna,Medicare Advantage-MLPF,outpatient,Professional,$161.64,$319.00,$207.35,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE OSBORN MEDICAL CENTER,Aetna,BANNER/AETNA NARROW NETWORK,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Aetna,ASSURANT HEALTH,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,ASSURANT HEALTH/ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE SHEA MEDICAL CENTER,Aetna,AETNA OTHER,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FOUR PEAKS MEDICAL CENTER,Aetna,AETNA NON CONTRACTED/NARROW NETWORK,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER,Aetna,AETNA MERITAIN,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA MERITAIN,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE OSBORN MEDICAL CENTER,Aetna,ASSURANT HEALTH/ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER,Aetna,BANNER/AETNA QHP,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,ASSURANT HEALTH,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FOUR PEAKS MEDICAL CENTER,Aetna,ASSURANT HEALTH,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FLORENCE MEDICAL CENTER,Aetna,AETNA MERITAIN,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE SHEA MEDICAL CENTER,Aetna,AETNA HMO QPOS,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE OSBORN MEDICAL CENTER,Aetna,AETNA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE SHEA MEDICAL CENTER,Aetna,BANNER/AETNA NARROW NETWORK,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SONORAN CROSSING MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE SHEA MEDICAL CENTER,Aetna,ASSURANT HEALTH/ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Aetna,COVENTRY,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FLORENCE MEDICAL CENTER,Aetna,AETNA OTHER,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SONORAN CROSSING MEDICAL CENTER,Aetna,ASSURANT HEALTH/ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE OSBORN MEDICAL CENTER,Aetna,AETNA MERITAIN,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FLORENCE MEDICAL CENTER,Aetna,AETNA HMO QPOS,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE OSBORN MEDICAL CENTER,Aetna,COVENTRY,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FOUR PEAKS MEDICAL CENTER,Aetna,COVENTRY,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SONORAN CROSSING MEDICAL CENTER,Aetna,BANNER/AETNA QHP,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FOUR PEAKS MEDICAL CENTER,Aetna,ASSURANT HEALTH/ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE SHEA MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH TEMPE MEDICAL CENTER,Aetna,AETNA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE SHEA MEDICAL CENTER,Aetna,AETNA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH TEMPE MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FLORENCE MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE THOMPSON PEAK MEDICAL CENTER,Aetna,AETNA OTHER,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH TEMPE MEDICAL CENTER,Aetna,BANNER/AETNA QHP,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,BANNER/AETNA QHP,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FOUR PEAKS MEDICAL CENTER,Aetna,AETNA HMO QPOS,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH TEMPE MEDICAL CENTER,Aetna,BANNER/AETNA NARROW NETWORK,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH FLORENCE MEDICAL CENTER,Aetna,BANNER/AETNA NARROW NETWORK,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SONORAN CROSSING MEDICAL CENTER,Aetna,AETNA OTHER,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE SHEA MEDICAL CENTER,Aetna,AETNA NON CONTRACTED/NARROW NETWORK,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH TEMPE MEDICAL CENTER,Aetna,ASSURANT HEALTH/ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH TEMPE MEDICAL CENTER,Aetna,ASSURANT HEALTH,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SONORAN CROSSING MEDICAL CENTER,Aetna,BANNER/AETNA NARROW NETWORK,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH TEMPE MEDICAL CENTER,Aetna,AETNA MERITAIN,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SONORAN CROSSING MEDICAL CENTER,Aetna,COVENTRY,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Aetna,AETNA OTHER,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH SCOTTSDALE OSBORN MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Aetna,BANNER/AETNA QHP,outpatient,PROVIDER,$181.75,$560.46,$280.23,not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cross_hospital",
+        "hospital": null,
+        "payer": "Aetna",
+        "user_question": "Which hospital has the lowest Aetna rate for colonoscopy?"
+      },
+      "expected": {
+        "min_rows": 5
+      },
+      "observed": {
+        "price_row_count": 50,
+        "rules_fired": [],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND payer_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 1001.6,
+        "latency_llm_ms": 5943.1,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "A11",
+      "group": "pattern_x_shape",
+      "description": "cross_hospital with Rule 1 variation \u2014 mammogram Cigna",
+      "question": "Where is Cigna's lowest mammogram rate?",
+      "ground_truth": "For Scr mammo bi incl cad (CPT 77067) with Cigna: 50 hospital rows returned.",
+      "answer": "Cigna's lowest mammogram rate is $12.40. This rate is achieved at Northern Cochise Community Hospital for the Medicare Advantage plan. \n\nFor comparison, here are some other notable rates:\n- Cigna's Commercial plan at Northern Cochise Community Hospital also has a negotiated rate of $18.00.\n- Verde Valley Medical Center's Cigna HMO plan has a negotiated rate of $31.50.\n\nThese rates are all for outpatient settings. If you need more detailed information or have specific questions about other hospitals or plans, feel free to ask!",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Medicare Advantage,outpatient,facility,$12.40,$20.00,$12.00,$12.40,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,outpatient,facility,$18.00,$20.00,$12.00,$18.00,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,inpatient,facility,$18.00,$20.00,$12.00,$18.00,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,outpatient,facility,$31.50,$35.00,$17.50,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,inpatient,facility,$31.50,$35.00,$17.50,not published,percent of total billed charges,False\nNORTHWEST MEDICAL CENTER,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$42.79,$803.31,$192.79,not published,fee schedule,False\nNORTHWEST MEDICAL CENTER HOUGHTON,Cigna,NODE Cigna Healthspring MC ADV,outpatient,facility,$42.79,$803.31,$144.60,not published,fee schedule,False\nORO VALLEY HOSPITAL,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$42.79,$803.31,$192.79,not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-MLPF,outpatient,Professional,$43.62,$58.00,$37.70,not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-MLPFN,outpatient,Professional,$43.62,$58.00,$37.70,not published,fee schedule,False\nBANNER PAGE HOSPITAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$52.47,$99.00,$43.96,not published,percent of total billed charges,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-PN,outpatient,Professional,$59.48,$58.00,$37.70,not published,fee schedule,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,CIGNA-PF,outpatient,Professional,$59.48,$58.00,$37.70,not published,fee schedule,True\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016IFP,outpatient,,$68.00,$80.00,$59.36,not published,fee schedule,False\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016All Other Plans,outpatient,,$69.84,$80.00,$59.36,not published,fee schedule,False\nNORTHWEST MEDICAL CENTER,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$85.57,\"$1,203.38\",$288.81,not published,fee schedule,False\nNORTHWEST MEDICAL CENTER HOUGHTON,Cigna,NODE Cigna Healthspring MC ADV,outpatient,facility,$85.57,\"$1,203.38\",$216.61,not published,fee schedule,False\nORO VALLEY HOSPITAL,Cigna,NODE Cigna Healthspring MCR ADV,outpatient,facility,$85.57,\"$1,203.38\",$288.81,not published,fee schedule,False\nBANNER PAYSON REGIONAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$86.92,$212.00,$165.57,not published,percent of total billed charges,False\nBANNER PAGE HOSPITAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,outpatient,facility,$91.18,$99.00,$43.96,not published,percent of total billed charges,False\nBANNER PAGE HOSPITAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,inpatient,facility,$91.18,$99.00,$43.96,not published,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Medicare Advantage,outpatient,facility,$106.02,$171.00,$102.60,$106.02,percent of total billed charges,False\nDIGNITY HEALTH CHANDLER REGIONAL MEDICAL CENTER,Cigna,Medicare\u2016All Plans,outpatient,,$121.84,$680.00,$182.24,not published,fee schedule,False\nCITY OF HOPE PHOENIX CANCER HOSPITAL,Cigna,All HMO Plans,outpatient,,$130.02,$394.00,$177.30,not published,percent of total billed charges,False\nBANNER PAGE HOSPITAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$131.97,$249.00,$155.13,not published,percent of total billed charges,False\nVALLEYWISE HEALTH MEDICAL CENTER,Cigna,ALL PRODUCTS,outpatient,Professional,$143.62,$587.00,not published,not published,fee schedule,False\nVALLEYWISE HEALTH MEDICAL CENTER,Cigna,PHYSICIAN,outpatient,Professional,$146.49,$587.00,not published,not published,fee schedule,False\nCITY OF HOPE PHOENIX CANCER HOSPITAL,Cigna,All HMO Plans,outpatient,,$152.79,$463.00,$208.35,not published,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,outpatient,facility,$153.90,$171.00,$102.60,$153.90,percent of total billed charges,False\nNORTHERN COCHISE COMMUNITY HOSPITAL,Cigna,Commercial,inpatient,facility,$153.90,$171.00,$102.60,$153.90,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,inpatient,facility,$161.67,$179.63,$89.82,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,outpatient,facility,$161.67,$179.63,$89.82,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,outpatient,facility,$162.54,$180.60,$90.30,not published,percent of total billed charges,False\nVERDE VALLEY MEDICAL CENTER,Cigna,Cigna HMO,inpatient,facility,$162.54,$180.60,$90.30,not published,percent of total billed charges,False\nBANNER PAYSON REGIONAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,inpatient,facility,$168.75,$212.00,$165.57,not published,percent of total billed charges,False\nBANNER PAYSON REGIONAL,Cigna,Commerical/HMO Benefit Plan/Local Flex Plan/Network Benefit Plan/Open Access Plan,outpatient,facility,$168.75,$212.00,$165.57,not published,percent of total billed charges,False\nCITY OF HOPE PHOENIX CANCER HOSPITAL,Cigna,All PPO Plans,outpatient,,$183.60,$394.00,$177.30,not published,percent of total billed charges,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016LifeSource,outpatient,,$190.85,$347.00,$132.56,not published,fee schedule,False\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016IFP,outpatient,,$192.10,$226.00,$167.70,not published,fee schedule,False\nDIGNITY HEALTH CHANDLER REGIONAL MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$680.00,$182.24,not published,fee schedule,False\nMERCY GILBERT MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$680.00,$167.28,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$631.00,$241.05,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016Exchange,outpatient,,$192.47,$347.00,$132.56,not published,fee schedule,False\nYAVAPAI REGIONAL MEDICAL CENTER EAST,Cigna,Commercial\u2016All Other Plans,outpatient,,$197.30,$226.00,$167.70,not published,fee schedule,False\nBANNER PAGE HOSPITAL,Cigna,HMO Medicare Advantage Plan/PPO Medicare Advantage Plan,outpatient,facility,$198.22,$374.00,$233.00,not published,percent of total billed charges,False\nKINGMAN REGIONAL MEDICAL CENTER,Cigna,CIGNA-ALL PLANS,outpatient,\u2014,$200.83,$123.00,$43.05,not published,fee schedule,True\nMERCY GILBERT MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$680.00,$167.28,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$631.00,$241.05,not published,fee schedule,False\nDIGNITY HEALTH CHANDLER REGIONAL MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$680.00,$182.24,not published,fee schedule,False\nST. JOSEPH'S HOSPITAL MEDICAL CENTER,Cigna,Commercial\u2016LocalPlus SureFit,outpatient,,$206.02,$347.00,$132.56,not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "77067",
+        "query_pattern": "cross_hospital",
+        "hospital": null,
+        "payer": "Cigna",
+        "user_question": "Where is Cigna's lowest mammogram rate?"
+      },
+      "expected": {
+        "min_rows": 3
+      },
+      "observed": {
+        "price_row_count": 50,
+        "rules_fired": [
+          "RULE_1_RATE_EXCEEDS_GROSS",
+          "RULE_5_MULTIPLE_PRICES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND payer_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 272.2,
+        "latency_llm_ms": 6137.3,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_1_RATE_EXCEEDS_GROSS']"
+      ]
+    },
+    {
+      "test_id": "A12",
+      "group": "pattern_x_shape",
+      "description": "cross_hospital with niche payer \u2014 First Choice Health Network (at 2 hospitals)",
+      "question": "What does First Choice Health Network pay for colonoscopy?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) with First Choice Health Network .",
+      "answer": "First Choice Health Network does not have published pricing for a colonoscopy at Copper Springs East or Copper Springs hospitals. Therefore, we cannot determine the exact amount they pay for this procedure at these facilities.\n\nHowever, you can contact First Choice Health Network directly to inquire about their negotiated rate for a colonoscopy at these hospitals. They can provide you with the specific amount they have contracted for this procedure.\n\nFor further assistance, you may also want to consider contacting other hospitals in the dataset that may have published pricing for colonoscopies, as suggested by Rule 4.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cross_hospital",
+        "hospital": null,
+        "payer": "First Choice Health Network",
+        "user_question": "What does First Choice Health Network pay for colonoscopy?"
+      },
+      "expected": {},
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND payer_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 116.6,
+        "latency_llm_ms": 3852.9,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "A13",
+      "group": "pattern_x_shape",
+      "description": "cash_price happy \u2014 colonoscopy at Banner Desert",
+      "question": "What's the self-pay price for colonoscopy at Banner Desert?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) at Banner Desert .",
+      "answer": "The self-pay price for a colonoscopy at Banner Desert Medical Center is not published in the dataset. This means the hospital has chosen not to disclose the self-pay rate, which is typically the price paid by patients with no insurance or those paying out of pocket. \n\nTo find the self-pay price, you should contact the hospital's billing department directly and ask for the \"self-pay discount\" or \"uninsured rate\" for a colonoscopy. This will provide you with the actual amount you would need to pay if you were uninsured.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cash_price",
+        "hospital": "Banner Desert",
+        "payer": null,
+        "user_question": "What's the self-pay price for colonoscopy at Banner Desert?"
+      },
+      "expected": {},
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND cash_price IS NOT NULL ORDER BY cash_price ASC LIMIT 50",
+        "latency_sql_ms": 427.1,
+        "latency_llm_ms": 4034.4,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "A14",
+      "group": "pattern_x_shape",
+      "description": "cash_price zero \u2014 Flagstaff has no data for 45380",
+      "question": "Cash price for colonoscopy at Flagstaff?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) at Flagstaff .",
+      "answer": "The cash price for a colonoscopy at Flagstaff Medical Center is not published. This means the hospital has chosen not to disclose the self-pay or uninsured price for this procedure. To find out the self-pay rate, you should contact the hospital's billing department and ask for the \"self-pay discount\" or \"uninsured rate\" directly.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cash_price",
+        "hospital": "Flagstaff",
+        "payer": null,
+        "user_question": "Cash price for colonoscopy at Flagstaff?"
+      },
+      "expected": {
+        "exact_rows": 0,
+        "rules_must_fire": [
+          "RULE_3_ZERO_RESULTS"
+        ]
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND cash_price IS NOT NULL ORDER BY cash_price ASC LIMIT 50",
+        "latency_sql_ms": 224.9,
+        "latency_llm_ms": 2855.4,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "A15",
+      "group": "pattern_x_shape",
+      "description": "cash_price at LA PAZ REGIONAL \u2014 has_cash_price=False",
+      "question": "Self-pay price at LA PAZ REGIONAL?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) at LA PAZ REGIONAL .",
+      "answer": "The self-pay price, also known as the uninsured price, at LA PAZ REGIONAL for a Colonoscopy and biopsy procedure is not published. This means the hospital has chosen not to disclose the specific amount that uninsured patients would need to pay out of pocket for this procedure.\n\nTo find the self-pay price, you should contact the hospital's billing department directly and ask for the \"self-pay discount\" or \"uninsured rate\" for this specific procedure. They will be able to provide you with the accurate amount you need to pay.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cash_price",
+        "hospital": "LA PAZ REGIONAL",
+        "payer": null,
+        "user_question": "Self-pay price at LA PAZ REGIONAL?"
+      },
+      "expected": {
+        "exact_rows": 0
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND cash_price IS NOT NULL ORDER BY cash_price ASC LIMIT 50",
+        "latency_sql_ms": 197.0,
+        "latency_llm_ms": 3851.6,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "A16",
+      "group": "pattern_x_shape",
+      "description": "payer_overview \u2014 Yuma Regional",
+      "question": "Which insurers are at Yuma Regional?",
+      "ground_truth": "No pricing data found for payer overview at Yuma Regional .",
+      "answer": "The insurers at ONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER include University of Arizona Health Plans, Blue Cross Blue Shield AZ, UnitedHealthcare, Mercy Care, Aetna, NaphCare, Humana, Cenpatico, and Cigna. These insurers have published rates for various procedures at the hospital.",
+      "contexts": [
+        "Hospital,Payer,Services listed,Has negotiated rates?\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,University of Arizona Health Plans,78881,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,78478,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,UnitedHealthcare,73270,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Mercy Care,69937,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Aetna,56248,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,NaphCare,48456,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Humana,38360,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cenpatico,33172,True\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Cigna,25823,True\n"
+      ],
+      "inputs": {
+        "code": null,
+        "query_pattern": "payer_overview",
+        "hospital": "Yuma Regional",
+        "payer": null,
+        "user_question": "Which insurers are at Yuma Regional?"
+      },
+      "expected": {},
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [],
+        "sql_used": "",
+        "latency_sql_ms": 6.2,
+        "latency_llm_ms": 2421.8,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "A17",
+      "group": "pattern_x_shape",
+      "description": "payer_overview \u2014 HAVASU REGIONAL MEDICAL CENTER has no negotiated rates",
+      "question": "What payers are at HAVASU REGIONAL MEDICAL CENTER?",
+      "ground_truth": "No pricing data found for payer overview at HAVASU REGIONAL MEDICAL CENTER .",
+      "answer": "HAVASU REGIONAL MEDICAL CENTER has data for the following payers:\n\n- UnitedHealthcare\n- Aetna\n- Blue Cross Blue Shield AZ\n- Health Choice Arizona\n- Health Net\n- MultiPlan\n- Americhoice\n- Cigna\n- Devoted Health\n- First Health\n- GEHA\n- Humana\n- Kaiser\n- Medicare\n- Meritus\n- Pacificare\n- Phoenix Health\n- TRICARE\n- University of Arizona Health Plans\n- WellCare\n\nThese payers have published rates for various procedures at the hospital. If you need more detailed information about specific plans or procedures, you can refer to the PAYER DIRECTORY for further details.",
+      "contexts": [
+        "Hospital,Payer,Services listed,Has negotiated rates?\nHAVASU REGIONAL MEDICAL CENTER,UnitedHealthcare,8469,False\nHAVASU REGIONAL MEDICAL CENTER,Aetna,5646,False\nHAVASU REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,5646,False\nHAVASU REGIONAL MEDICAL CENTER,Health Choice Arizona,5646,False\nHAVASU REGIONAL MEDICAL CENTER,Health Net,5646,False\nHAVASU REGIONAL MEDICAL CENTER,MultiPlan,5646,False\nHAVASU REGIONAL MEDICAL CENTER,Americhoice,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Cigna,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Devoted Health,2823,False\nHAVASU REGIONAL MEDICAL CENTER,First Health,2823,False\nHAVASU REGIONAL MEDICAL CENTER,GEHA,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Humana,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Kaiser,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Medicare,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Meritus,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Pacificare,2823,False\nHAVASU REGIONAL MEDICAL CENTER,Phoenix Health,2823,False\nHAVASU REGIONAL MEDICAL CENTER,TRICARE,2823,False\nHAVASU REGIONAL MEDICAL CENTER,University of Arizona Health Plans,2823,False\nHAVASU REGIONAL MEDICAL CENTER,WellCare,2823,False\n"
+      ],
+      "inputs": {
+        "code": null,
+        "query_pattern": "payer_overview",
+        "hospital": "HAVASU REGIONAL MEDICAL CENTER",
+        "payer": null,
+        "user_question": "What payers are at HAVASU REGIONAL MEDICAL CENTER?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_7_NO_NEGOTIATED_RATES"
+        ]
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [],
+        "sql_used": "",
+        "latency_sql_ms": 7.2,
+        "latency_llm_ms": 4669.0,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "FAIL",
+      "failure_reason": "expected rule RULE_7_NO_NEGOTIATED_RATES not fired",
+      "notes": []
+    },
+    {
+      "test_id": "A18",
+      "group": "pattern_x_shape",
+      "description": "payer_overview large \u2014 CANYON VISTA MEDICAL CENTER (59 payers)",
+      "question": "All payers at CANYON VISTA MEDICAL CENTER?",
+      "ground_truth": "No pricing data found for payer overview at CANYON VISTA MEDICAL CENTER .",
+      "answer": "Based on the data provided, all payers at CANYON VISTA MEDICAL CENTER have published negotiated rates, and their contract rates were disclosed in the CMS filing. Here is a summary of the payers at this hospital:\n\n- UnitedHealthcare\n- Blue Cross Blue Shield AZ\n- Arizona Complete Health\n- UNIVERSITY PHYICIANS INC\n- Aetna\n- Humana\n- WellCare\n- Cigna\n- UNIVERSITY PHYICIANS INC (MEDICARE)\n- GEHA\n- UMR\n- Ambetter\n- Arizona Physicians IPA\n- Summit Administration Services-ICL 1144\n- Meritain Health\n- Veterans Affairs\n- Luminare Health\n- \"Summit Administrators, Inc.\"\n- Boon Administrative Services Inc-ICL 5097\n- WellMed\n- SAMBA\n- Mercy Care\n- AHCCCS\n- Gravie Administrative Services LLC\n- AmeriBen Solutions\n- Providence Health Plan-ICL 8708\n- GOLDEN RULE INSURANCE COMPANY\n- INLAND EMPIRE HEALTH PLAN\n- Care1st\n- Presbyterian\n- Triton Healthcare Partners\n- Actuarial Management Resources\n- Premier Admin Solutions-ICL 1381\n- WV TREASURY PEIA\n- Liberty HealthShare\n- APRICUS\n- MARTINS POINT HEALTH CARE\n- Molina\n- NETWORK HEALTH PLANS\n- Paradigm\n- TALL TREE ADMINISTRATORS\n- SCAN Health Plan\n- SECURITY HEALTH PLAN-MEDICARE ADVANTAGE CORE-SOUTHERN\n- CARESOURCE GEORGIA\n- Benesys-ICL 1175\n- JOHNS HOPKINS HEALTH PLANS\n- CARESOURCE OHIO\n- UCARE\n- BUCKEYE COMMUNITY HEALTH PLAN\n- AmeriHealth Caritas New Hampshire\n- ROCKY MOUNTAIN HEALTH MAINTENANCE ORGANIZATION INC\n- USAA\n- \"Administrative Concepts, Inc.\"\n- Universal Fidelity Life Insurance Company-ICL 1431\n- Centene\n- \"Independent health Association, Inc.\"\n- APWU HEALTH PLAN\n- APEX\n- Wellpoint\n\nThese payers have negotiated rates published, and their contract rates are disclosed. If you need more detailed information about specific payers or procedures, please let me know!",
+      "contexts": [
+        "Hospital,Payer,Services listed,Has negotiated rates?\nCANYON VISTA MEDICAL CENTER,UnitedHealthcare,906,True\nCANYON VISTA MEDICAL CENTER,Blue Cross Blue Shield AZ,770,True\nCANYON VISTA MEDICAL CENTER,Arizona Complete Health,626,True\nCANYON VISTA MEDICAL CENTER,UNIVERSITY PHYICIANS INC,434,True\nCANYON VISTA MEDICAL CENTER,Aetna,395,True\nCANYON VISTA MEDICAL CENTER,Humana,363,True\nCANYON VISTA MEDICAL CENTER,WellCare,273,True\nCANYON VISTA MEDICAL CENTER,Cigna,235,True\nCANYON VISTA MEDICAL CENTER,UNIVERSITY PHYICIANS INC (MEDICARE),188,True\nCANYON VISTA MEDICAL CENTER,GEHA,155,True\nCANYON VISTA MEDICAL CENTER,UMR,145,True\nCANYON VISTA MEDICAL CENTER,Ambetter,143,True\nCANYON VISTA MEDICAL CENTER,Arizona Physicians IPA,127,True\nCANYON VISTA MEDICAL CENTER,Summit Administration Services-ICL 1144,109,True\nCANYON VISTA MEDICAL CENTER,Meritain Health,105,True\nCANYON VISTA MEDICAL CENTER,Veterans Affairs,90,True\nCANYON VISTA MEDICAL CENTER,Luminare Health,68,True\nCANYON VISTA MEDICAL CENTER,\"Summit Administrators, Inc.\",47,True\nCANYON VISTA MEDICAL CENTER,Boon Administrative Services Inc-ICL 5097,18,True\nCANYON VISTA MEDICAL CENTER,WellMed,17,True\nCANYON VISTA MEDICAL CENTER,SAMBA,17,True\nCANYON VISTA MEDICAL CENTER,Mercy Care,14,True\nCANYON VISTA MEDICAL CENTER,AHCCCS,7,True\nCANYON VISTA MEDICAL CENTER,Gravie Administrative Services LLC,5,True\nCANYON VISTA MEDICAL CENTER,AmeriBen Solutions,5,True\nCANYON VISTA MEDICAL CENTER,Providence Health Plan-ICL 8708,5,True\nCANYON VISTA MEDICAL CENTER,GOLDEN RULE INSURANCE COMPANY,4,True\nCANYON VISTA MEDICAL CENTER,INLAND EMPIRE HEALTH PLAN,4,True\nCANYON VISTA MEDICAL CENTER,Care1st,4,True\nCANYON VISTA MEDICAL CENTER,Presbyterian,4,True\nCANYON VISTA MEDICAL CENTER,Triton Healthcare Partners,4,True\nCANYON VISTA MEDICAL CENTER,Actuarial Management Resources,3,True\nCANYON VISTA MEDICAL CENTER,Premier Admin Solutions-ICL 1381,3,True\nCANYON VISTA MEDICAL CENTER,WV TREASURY PEIA,2,True\nCANYON VISTA MEDICAL CENTER,Liberty HealthShare,2,True\nCANYON VISTA MEDICAL CENTER,APRICUS,2,True\nCANYON VISTA MEDICAL CENTER,MARTINS POINT HEALTH CARE,2,True\nCANYON VISTA MEDICAL CENTER,Molina,2,True\nCANYON VISTA MEDICAL CENTER,NETWORK HEALTH PLANS,2,True\nCANYON VISTA MEDICAL CENTER,Paradigm,2,True\nCANYON VISTA MEDICAL CENTER,TALL TREE ADMINISTRATORS,2,True\nCANYON VISTA MEDICAL CENTER,SCAN Health Plan,1,True\nCANYON VISTA MEDICAL CENTER,SECURITY HEALTH PLAN-MEDICARE ADVANTAGE CORE-SOUTHERN,1,True\nCANYON VISTA MEDICAL CENTER,CARESOURCE GEORGIA,1,True\nCANYON VISTA MEDICAL CENTER,Benesys-ICL 1175,1,True\nCANYON VISTA MEDICAL CENTER,JOHNS HOPKINS HEALTH PLANS,1,True\nCANYON VISTA MEDICAL CENTER,CARESOURCE OHIO,1,True\nCANYON VISTA MEDICAL CENTER,UCARE,1,True\nCANYON VISTA MEDICAL CENTER,BUCKEYE COMMUNITY HEALTH PLAN,1,True\nCANYON VISTA MEDICAL CENTER,AmeriHealth Caritas New Hampshire,1,True\nCANYON VISTA MEDICAL CENTER,ROCKY MOUNTAIN HEALTH MAINTENANCE ORGANIZATION INC,1,True\nCANYON VISTA MEDICAL CENTER,USAA,1,True\nCANYON VISTA MEDICAL CENTER,\"Administrative Concepts, Inc.\",1,True\nCANYON VISTA MEDICAL CENTER,Universal Fidelity Life Insurance Company-ICL 1431,1,True\nCANYON VISTA MEDICAL CENTER,Centene,1,True\nCANYON VISTA MEDICAL CENTER,\"Independent health Association, Inc.\",1,True\nCANYON VISTA MEDICAL CENTER,APWU HEALTH PLAN,1,True\nCANYON VISTA MEDICAL CENTER,APEX,1,True\nCANYON VISTA MEDICAL CENTER,Wellpoint,1,True\n"
+      ],
+      "inputs": {
+        "code": null,
+        "query_pattern": "payer_overview",
+        "hospital": "CANYON VISTA MEDICAL CENTER",
+        "payer": null,
+        "user_question": "All payers at CANYON VISTA MEDICAL CENTER?"
+      },
+      "expected": {},
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [],
+        "sql_used": "",
+        "latency_sql_ms": 7.1,
+        "latency_llm_ms": 16175.0,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "B1",
+      "group": "rule_interactions",
+      "description": "Rule 5 + Rule 9 \u2014 multi-plan with gross charge partially null",
+      "question": "All plans for C-section at Yuma Regional with BCBS",
+      "ground_truth": "For Cesarean delivery (CPT 59510) at Yuma Regional with Blue Cross: 14 price row(s) found.",
+      "answer": "For C-sections at Yuma Regional Medical Center with Blue Cross Blue Shield (BCBS), there are several plans available with varying negotiated rates. Here are the details for each plan:\n\n- **BCBS-NF_90**: Negotiated rate is $3,158.18, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-NF_100**: Negotiated rate is $3,509.09, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-F_80**: Negotiated rate is $2,807.27, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-NF_80**: Negotiated rate is $2,807.27, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-NF_87**: Negotiated rate is $3,052.91, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-F_70**: Negotiated rate is $2,456.36, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-NF_60**: Negotiated rate is $2,105.45, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-F_87**: Negotiated rate is $3,052.91, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-F_100**: Negotiated rate is $3,509.09, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-F_60**: Negotiated rate is $2,105.45, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-F_90**: Negotiated rate is $3,158.18, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-NF_70**: Negotiated rate is $2,456.36, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-NF_63**: Negotiated rate is $2,210.73, gross charge is $6,307.00, and cash price is $4,099.55.\n- **BCBS-F_63**: Negotiated rate is $2,210.73, gross charge is $6,307.00, and cash price is $4,099.55.\n\nThese rates are subject to change based on the specific plan and contract terms. It is recommended to verify these rates directly with Blue Cross Blue Shield for the most accurate and up-to-date information.\n\nSource: onvida.csv, rows 622976-622989",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_90,outpatient,Professional,\"$3,158.18\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_100,outpatient,Professional,\"$3,509.09\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_80,outpatient,Professional,\"$2,807.27\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_80,outpatient,Professional,\"$2,807.27\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_87,outpatient,Professional,\"$3,052.91\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_70,outpatient,Professional,\"$2,456.36\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_60,outpatient,Professional,\"$2,105.45\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_87,outpatient,Professional,\"$3,052.91\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_100,outpatient,Professional,\"$3,509.09\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_60,outpatient,Professional,\"$2,105.45\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_90,outpatient,Professional,\"$3,158.18\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_70,outpatient,Professional,\"$2,456.36\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-NF_63,outpatient,Professional,\"$2,210.73\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\nONVIDA HEALTH YUMA REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS-F_63,outpatient,Professional,\"$2,210.73\",\"$6,307.00\",\"$4,099.55\",not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "59510",
+        "query_pattern": "single_lookup",
+        "hospital": "Yuma Regional",
+        "payer": "Blue Cross",
+        "user_question": "All plans for C-section at Yuma Regional with BCBS"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_5_MULTIPLE_PRICES"
+        ]
+      },
+      "observed": {
+        "price_row_count": 14,
+        "rules_fired": [
+          "RULE_5_MULTIPLE_PRICES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 337.5,
+        "latency_llm_ms": 27487.3,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "B2",
+      "group": "rule_interactions",
+      "description": "Rule 8 extreme variation \u2014 3840000000x spread",
+      "question": "All payer rates for CPT J7510 at PHOENIX CHILDREN'S HOSPITAL?",
+      "ground_truth": "For Procedure J7510 (CPT J7510) at PHOENIX CHILDREN'S HOSPITAL: 50 payer rows returned.",
+      "answer": "Here are the negotiated rates for CPT J7510 at PHOENIX CHILDREN'S HOSPITAL:\n\n- **MultiPlan / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Cigna / TXP LIFESOURCE TRANSPLANT**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / BEHAVIORAL HEALTH**: Negotiated $0.01, Gross $0.01\n- **HEALTHCOMP / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **ANTIDOTE / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Cigna / SUREFIT**: Negotiated $0.01, Gross $0.01\n- **AHCCCS / WITH UFC**: Negotiated $0.01, Gross $0.01\n- **Blue Cross Blue Shield AZ / EXCLUSIVE NETWORK**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **UnitedHealthcare / NON OPTIONS**: Negotiated $0.01, Gross $0.01\n- **Blue Cross Blue Shield AZ / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Mercy Care / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Cigna / BEHAVIORAL HEALTH**: Negotiated $0.01, Gross $0.01\n- **AHCCCS / W/O DAP**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **UnitedHealthcare / NAVIGATE**: Negotiated $0.01, Gross $0.01\n- **Aetna / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / ONLY**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Aetna / HEALTHEZ**: Negotiated $0.01, Gross $0.01\n- **INTEL / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **AHCCCS / WITH DAP**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / FAMILY CARE BANNER**: Negotiated $0.01, Gross $0.01\n- **Cigna / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Cigna / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Cigna / TXP LIFESOURCE TRANSPLANT**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / PARTIAL**: Negotiated $0.01, Gross $0.01\n- **Arizona Complete Health / FULLY**: Negotiated $0.01, Gross $0.01\n- **Health Choice Arizona / ALL PRODUCTS**: Negotiated $0.01, Gross $0.01\n- **Aetna / ALL PRODUCTS**: Negotiated $0.15, Gross $0.39\n- **INTEL / ALL PRODUCTS**: Negotiated $0.16, Gross $0.39\n- **HEALTHCOMP / ALL PRODUCTS**: Negotiated $0.16, Gross $0.39\n- **Cigna / SUREFIT**: Negotiated $0.21, Gross $0.39\n- **Cigna / ALL PRODUCTS**: Negotiated $0.21, Gross $0.39\n- **Cigna / ALL PRODUCTS**: Negotiated $0.23, Gross $0.39\n- **ANTIDOTE / ALL PRODUCTS**: Negotiated $0.25, Gross $0.39\n- **Health Choice Arizona / ALL PRODUCTS**: Negotiated $0.26, Gross $0.39\n- **Health Choice Arizona / ALL PRODUCTS**: Negotiated $0.26, Gross $10.00\n- **Health Choice Arizona / ALL",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nPHOENIX CHILDREN'S HOSPITAL,MultiPlan,ALL PRODUCTS,both,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,TXP LIFESOURCE TRANSPLANT,both,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,BEHAVIORAL HEALTH,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,HEALTHCOMP,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,$0.00,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,ANTIDOTE,ALL PRODUCTS,both,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,SUREFIT,outpatient,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,AHCCCS,WITH UFC,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Blue Cross Blue Shield AZ,EXCLUSIVE NETWORK,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,UnitedHealthcare,NON OPTIONS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Blue Cross Blue Shield AZ,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Mercy Care,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,BEHAVIORAL HEALTH,both,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,AHCCCS,W/O DAP,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,UnitedHealthcare,NAVIGATE,outpatient,Facility,$0.01,$0.01,not published,not published,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Aetna,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,$0.00,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ONLY,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Aetna,HEALTHEZ,both,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,INTEL,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,$0.00,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,AHCCCS,WITH DAP,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,FAMILY CARE BANNER,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,TXP LIFESOURCE TRANSPLANT,inpatient,Facility,$0.01,$0.01,not published,$0.01,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,PARTIAL,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,FULLY,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.01,$0.01,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Aetna,ALL PRODUCTS,outpatient,Facility,$0.15,$0.39,not published,$0.15,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,INTEL,ALL PRODUCTS,outpatient,Facility,$0.16,$0.39,not published,$0.16,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,HEALTHCOMP,ALL PRODUCTS,outpatient,Facility,$0.16,$0.39,not published,$0.16,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,SUREFIT,outpatient,Facility,$0.21,$0.39,not published,$0.21,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,ALL PRODUCTS,outpatient,Facility,$0.21,$0.39,not published,$0.21,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,ALL PRODUCTS,outpatient,Facility,$0.23,$0.39,not published,$0.23,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,ANTIDOTE,ALL PRODUCTS,both,Facility,$0.25,$0.39,not published,$0.25,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.26,$0.39,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.26,$10.00,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.26,$11.00,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.26,$249.00,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.26,\"$38,400,000.00\",not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.26,$7.50,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Health Choice Arizona,ALL PRODUCTS,outpatient,Facility,$0.26,$168.00,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.27,$11.00,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.27,$10.00,not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Cigna,TXP LIFESOURCE TRANSPLANT,both,Facility,$0.27,$0.39,not published,$0.27,percent of total billed charges,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.27,\"$38,400,000.00\",not published,not published,fee schedule,False\nPHOENIX CHILDREN'S HOSPITAL,Arizona Complete Health,ALL PRODUCTS,outpatient,Facility,$0.27,$7.50,not published,not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "J7510",
+        "query_pattern": "cross_payer",
+        "hospital": "PHOENIX CHILDREN'S HOSPITAL",
+        "payer": null,
+        "user_question": "All payer rates for CPT J7510 at PHOENIX CHILDREN'S HOSPITAL?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_8_EXTREME_VARIATION"
+        ]
+      },
+      "observed": {
+        "price_row_count": 50,
+        "rules_fired": [
+          "RULE_2_NO_DISCOUNT",
+          "RULE_5_MULTIPLE_PRICES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 920.4,
+        "latency_llm_ms": 39552.1,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "FAIL",
+      "failure_reason": "expected rule RULE_8_EXTREME_VARIATION not fired",
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_2_NO_DISCOUNT', 'RULE_5_MULTIPLE_PRICES']"
+      ]
+    },
+    {
+      "test_id": "B3",
+      "group": "rule_interactions",
+      "description": "Rule 1 isolated \u2014 all neg>gross for code 30000",
+      "question": "Rates for CPT 30000 at HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER?",
+      "ground_truth": "For Drainage of nose lesion (CPT 30000) at HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER: 50 payer rows returned.",
+      "answer": "The negotiated rate for the procedure \"Drainage of nose lesion\" (CPT 30000) at HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER varies depending on the payer. Here are the negotiated rates for various payers:\n\n- Arizona Complete Health: $117.34\n- Arizona Foundation for Medical Care: $117.34\n- Medicare: $117.34\n- TRICARE: $117.34\n- HEALTH MGT NTWRK, INC.: $117.34\n- Health Net: $117.34\n- MultiPlan: $117.34\n- TRICARE: $117.34\n\nThe gross charge for this procedure is $349.29, and the cash price is $174.65. These prices provide context for the negotiated rates, showing the potential savings for insured consumers.\n\nFor uninsured consumers, the cash price of $174.65 is the self-pay rate.\n\nNote: The negotiated rate for Aetna is slightly higher at $124.94.\n\nSource: hh4.csv, row 5798",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Arizona Complete Health,AMBETTER FROM AZ COMPLETE HEALTH,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Arizona Foundation for Medical Care,ARIZONA FOUNDATION FOR MEDICAL CARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,OPTUM CARE NETWORK,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,WELLCARE VALUE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,\"IMPERIAL INSURANCE COMPANY OF TEXAS,INC\",outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE WEST REGION,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,UHC WEST MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE/CHAMPVA SPLMNTL,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,\"HEALTH MGT NTWRK,INC.\",\"HEALTH MGT NTWRK, INC.\",outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BLUEPATHWAY HMO ADV AZPCP,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE ADV UCARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,AETNA MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE FOR LIFE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Health Net,AMBETTER,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE NORTH REGION,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,HUMANA MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,UHC MEDICARE SOLUTIONS MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,CAREMORE HEALTH PLAN,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MOLINA COMPLETE CARE ADVANTAGE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,CARE FIRST HEALTH PLAN MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Health Net,TRICARE WEST REGION HNFS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MERCY CARE ADVANTAGE MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BANNER UNIVERSITY HEALTH PLAN MA,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRIWEST VA CCN CLAIMS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,COVENTRY ADVANTRA PPO,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,MultiPlan,MULTIPLAN PHCS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,VHA OFFICE OF COMMUNITY CARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,FEDERAL VA MEDICAL CENTER,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MARICOPA INTEGRATED HEALTH SYSTEM,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BLUE CROSS ADVANTAGE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE UNICARE SECURITY CHC,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,ADMINISTRATIVE CONCEPTS,ACI-ADMINISTRATIVE CONCEPTS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,HUMANA MILITARY HEALTHCARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE OVERSEAS AND CADETS,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,MultiPlan,BEECH ST,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE UHC AARP,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE UHC SEC HORIZON DIR,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,TRICARE,TRICARE SOUTH REGION,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,BOON GROUP/TRIBAL-CARE,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,WELLCARE BY ALLWELL,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Medicare,MEDICARE ADVANTRA FREEDOM COV,outpatient,PROVIDER,$117.34,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA MERITAIN,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA NON CONTRACTED/NARROW NETWORK,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,BANNER/AETNA NARROW NETWORK,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,ASSURANT HEALTH,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,GEHA ASA,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,AETNA OTHER,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\nHONORHEALTH JOHN C. LINCOLN MEDICAL CENTER,Aetna,COVENTRY,outpatient,PROVIDER,$124.94,$349.29,$174.65,not published,fee schedule,False\n"
+      ],
+      "inputs": {
+        "code": "30000",
+        "query_pattern": "cross_payer",
+        "hospital": "HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER",
+        "payer": null,
+        "user_question": "Rates for CPT 30000 at HONORHEALTH JOHN C. LINCOLN MEDICAL CENTER?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_1_RATE_EXCEEDS_GROSS"
+        ]
+      },
+      "observed": {
+        "price_row_count": 50,
+        "rules_fired": [],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 273.5,
+        "latency_llm_ms": 11811.0,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "FAIL",
+      "failure_reason": "expected rule RULE_1_RATE_EXCEEDS_GROSS not fired",
+      "notes": []
+    },
+    {
+      "test_id": "B4",
+      "group": "rule_interactions",
+      "description": "Rule 5 \u2014 facility + professional for code 93503",
+      "question": "What are all rates for 93503 at VERDE VALLEY MEDICAL CENTER with University of Arizona Health Plans?",
+      "ground_truth": "For Insert/place heart catheter (CPT 93503) at VERDE VALLEY MEDICAL CENTER with University of Arizona Health Plans: 3 price row(s) found.",
+      "answer": "For the procedure \"Insert/place heart catheter\" (CPT code 93503) at VERDE VALLEY MEDICAL CENTER with University of Arizona Health Plans, the following rates are available:\n\n- **University of Arizona Health Plans / University of Arizona Health Plans Med Advantage**:\n  - Facility Fee: $1,919.36\n  - Gross Charge: $1,628.81\n  - Cash Price: $814.41\n\n- **University of Arizona Health Plans / University of Arizona Health Plans Medicaid**:\n  - Facility Fee: $1,495.37\n  - Gross Charge: $1,628.81\n  - Cash Price: $814.41\n\nNote: The negotiated rate for University of Arizona Health Plans / University of Arizona Health Plans Med Advantage exceeds the gross charge, which is unusual. This can occur with certain contract structures and does not necessarily mean there is an error.\n\nSource: verde.csv, rows 33008-80012",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nVERDE VALLEY MEDICAL CENTER,University of Arizona Health Plans,University of Arizona Health Plans Med Advantage,outpatient,professional,$72.90,\"$1,628.81\",$814.41,not published,other,False\nVERDE VALLEY MEDICAL CENTER,University of Arizona Health Plans,University of Arizona Health Plans Medicaid,outpatient,facility,\"$1,495.37\",\"$1,628.81\",$814.41,not published,other,False\nVERDE VALLEY MEDICAL CENTER,University of Arizona Health Plans,University of Arizona Health Plans Med Advantage,outpatient,facility,\"$1,919.36\",\"$1,628.81\",$814.41,not published,fee schedule,True\n"
+      ],
+      "inputs": {
+        "code": "93503",
+        "query_pattern": "single_lookup",
+        "hospital": "VERDE VALLEY MEDICAL CENTER",
+        "payer": "University of Arizona Health Plans",
+        "user_question": "What are all rates for 93503 at VERDE VALLEY MEDICAL CENTER with University of Arizona Health Plans?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_5_MULTIPLE_PRICES"
+        ]
+      },
+      "observed": {
+        "price_row_count": 3,
+        "rules_fired": [
+          "RULE_1_RATE_EXCEEDS_GROSS",
+          "RULE_5_MULTIPLE_PRICES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 560.4,
+        "latency_llm_ms": 7450.1,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "B5",
+      "group": "rule_interactions",
+      "description": "Rule 3 isolated \u2014 FakePayer zero results",
+      "question": "FakePayer rates for colonoscopy at Banner Desert?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) at Banner Desert with FakePayer .",
+      "answer": "The price data for colonoscopy and biopsy at Banner Desert Medical Center does not include any information for a payer named FakePayer. Therefore, I cannot provide pricing details for FakePayer at this hospital.\n\nHowever, I can suggest checking the rates for other payers listed in the PAYER DIRECTORY. Here are some payers that have rates available for colonoscopy at Banner Desert Medical Center:\n\n- Blue Cross Blue Shield AZ\n- Aetna\n- UnitedHealthcare\n- Cigna\n- Health Net\n- Health Choice Arizona\n- Banner Health Plan\n- Quiktrip Corporation\n- Provider Network of America\n- Plotkin Health\n- NHSI/VUMI\n- Arizona Physicians IPA\n- Mercy Care\n- Arizona Medical Network\n- TRICARE\n- Humana\n- Oscar Health\n- Arizona Priority Care\n- Hospice of the Valley\n- Kaiser\n- Indian Health Services\n- Care1st\n- NaphCare\n- Gold Kidney Health Plan\n- Devoted Health\n- CareMore\n- UPMC Health Plan\n- Wellpoint\n\nPlease contact these payers directly to inquire about their specific rates for colonoscopy at Banner Desert Medical Center.",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "single_lookup",
+        "hospital": "Banner Desert",
+        "payer": "FakePayer",
+        "user_question": "FakePayer rates for colonoscopy at Banner Desert?"
+      },
+      "expected": {
+        "exact_rows": 0,
+        "rules_must_fire": [
+          "RULE_3_ZERO_RESULTS"
+        ]
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 188.4,
+        "latency_llm_ms": 7779.6,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "B6",
+      "group": "rule_interactions",
+      "description": "Rule 6 sparse payer \u2014 Emerging Therapy Solutions, Inc (1 rows)",
+      "question": "Emerging Therapy Solutions, Inc rates at BANNER - UNIVERSITY MEDICAL CENTER TUCSON?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) at BANNER - UNIVERSITY MEDICAL CENTER TUCSON with Emerging Therapy Solutions, Inc .",
+      "answer": "The procedure \"Colonoscopy and biopsy\" does not have any published rates for Emerging Therapy Solutions, Inc at BANNER - UNIVERSITY MEDICAL CENTER TUCSON. According to the PAYER DIRECTORY, Emerging Therapy Solutions, Inc has only 1 row of data at this hospital, which is below the threshold of 50 services listed, indicating limited pricing data.\n\nNote: Emerging Therapy Solutions, Inc has limited pricing data at BANNER - UNIVERSITY MEDICAL CENTER TUCSON \u2014 only 1 service is listed. Coverage may be incomplete.",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "single_lookup",
+        "hospital": "BANNER - UNIVERSITY MEDICAL CENTER TUCSON",
+        "payer": "Emerging Therapy Solutions, Inc",
+        "user_question": "Emerging Therapy Solutions, Inc rates at BANNER - UNIVERSITY MEDICAL CENTER TUCSON?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_6_SPARSE_PAYER"
+        ]
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 189.8,
+        "latency_llm_ms": 3743.7,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "FAIL",
+      "failure_reason": "expected rule RULE_6_SPARSE_PAYER not fired",
+      "notes": []
+    },
+    {
+      "test_id": "B7",
+      "group": "rule_interactions",
+      "description": "Rule 12 \u2014 estimated_amount from % contract",
+      "question": "What's the rate for 72149 at HONORHEALTH DEER VALLEY MEDICAL CENTER?",
+      "ground_truth": "For Mri lumbar spine w/dye (CPT 72149) at HONORHEALTH DEER VALLEY MEDICAL CENTER with Cigna: 11 price row(s) found.",
+      "answer": "The rate for MRI Lumbar Spine with Dye (CPT code 72149) at HONORHEALTH DEER VALLEY MEDICAL CENTER varies depending on the insurance plan and payer. Here are the details for various Cigna plans:\n\n- **CIGNA OPEN ACCESS PLUS**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA OSCAR**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA INDIVIDUAL FAMILY PLAN**: Negotiated rate: $2,166.64, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA LOCAL PLUS**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA MEDICARE SUPPLEMENT**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA OTHER**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA EMPLOYEE ASSISTANCE PROGRAM**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA NON CONTRACTED**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **HEALTH PARTNERS**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n- **CIGNA GREAT WEST**: Negotiated rate: $2,884.96, Gross Charge: $5,840.00, Cash Price: $2,920.00\n\nFor uninsured or self-pay patients, the cash price is $2,920.00.\n\nNote: The gross charge is $5,840.00 for all plans listed above. If you need rates for other payers or plans not listed, please refer to the PAYER DIRECTORY for additional information.\n\nSource: hh1.csv, row 12410",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA OPEN ACCESS PLUS,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA OSCAR,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA INDIVIDUAL FAMILY PLAN,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,166.64\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA LOCAL PLUS,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA MEDICARE SUPPLEMENT,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA OTHER,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA EMPLOYEE ASSISTANCE PROGRAM,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA NON CONTRACTED,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,HEALTH PARTNERS,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\nHONORHEALTH DEER VALLEY MEDICAL CENTER,Cigna,CIGNA GREAT WEST,outpatient,FACILITY,not published,\"$5,840.00\",\"$2,920.00\",\"$2,884.96\",percent of total billed charges,\u2014\n"
+      ],
+      "inputs": {
+        "code": "72149",
+        "query_pattern": "single_lookup",
+        "hospital": "HONORHEALTH DEER VALLEY MEDICAL CENTER",
+        "payer": "Cigna",
+        "user_question": "What's the rate for 72149 at HONORHEALTH DEER VALLEY MEDICAL CENTER?"
+      },
+      "expected": {
+        "min_rows": 1
+      },
+      "observed": {
+        "price_row_count": 11,
+        "rules_fired": [
+          "RULE_10_NEGOTIATED_NULL_ALL"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 1248.0,
+        "latency_llm_ms": 22662.6,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_10_NEGOTIATED_NULL_ALL']"
+      ]
+    },
+    {
+      "test_id": "B8",
+      "group": "rule_interactions",
+      "description": "Clean baseline \u2014 should fire minimal rules",
+      "question": "Aetna rate for colonoscopy at Banner Desert",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) at Banner Desert with Aetna: 3 price row(s) found.",
+      "answer": "The negotiated rate for a colonoscopy at Banner Desert Medical Center under Aetna is $1,014.00. This is the most important price for insured consumers, representing what Aetna actually pays the hospital for this procedure. \n\nSource: banner7.csv, rows 28238-42424",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nBANNER DESERT MEDICAL CENTER,Aetna,Broad Network,outpatient,facility,\"$1,267.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Designated Group,outpatient,facility,\"$1,077.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Joint Venture,outpatient,facility,\"$1,014.00\",not published,not published,not published,case rate,\u2014\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "single_lookup",
+        "hospital": "Banner Desert",
+        "payer": "Aetna",
+        "user_question": "Aetna rate for colonoscopy at Banner Desert"
+      },
+      "expected": {
+        "min_rows": 1
+      },
+      "observed": {
+        "price_row_count": 3,
+        "rules_fired": [
+          "RULE_5_MULTIPLE_PRICES",
+          "RULE_9_GROSS_NULL_ALL"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 223.4,
+        "latency_llm_ms": 2679.8,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_5_MULTIPLE_PRICES', 'RULE_9_GROSS_NULL_ALL']"
+      ]
+    },
+    {
+      "test_id": "B9",
+      "group": "rule_interactions",
+      "description": "Rule 7 isolated \u2014 HAVASU REGIONAL MEDICAL CENTER has no negotiated rates",
+      "question": "All payer rates at HAVASU REGIONAL MEDICAL CENTER?",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) at HAVASU REGIONAL MEDICAL CENTER: 27 payer rows returned.",
+      "answer": "At HAVASU REGIONAL MEDICAL CENTER, the following payer rates are available for the procedure \"Colonoscopy and biopsy\":\n\n- **Medicare / Managed Medicare 100%**: negotiated estimated $1,256.69, gross $10,525.47, cash $6,315.28\n- **UnitedHealthcare / Managed Medicare 100%**: negotiated estimated $1,256.69, gross $10,525.47, cash $6,315.28\n- **Pacificare / Pacificare PPO**: negotiated estimated $10,525.47, gross $10,525.47, cash $6,315.28\n- **GEHA / Govt Employees Health Asso**: negotiated estimated $10,525.47, gross $10,525.47, cash $6,315.28\n- **Aetna / Aetna**: negotiated estimated $7,199.42, gross $10,525.47, cash $6,315.28\n- **Phoenix Health / Phoenix Medicare**: negotiated estimated $1,294.39, gross $10,525.47, cash $6,315.28\n- **First Health / First Health**: negotiated estimated $9,472.92, gross $10,525.47, cash $6,315.28\n- **Cigna / Cigna**: negotiated estimated $9,999.20, gross $10,525.47, cash $6,315.28\n- **Kaiser / Managed Medicare 100%**: negotiated estimated $1,256.69, gross $10,525.47, cash $6,315.28\n- **Aetna / Aetna Medicare**: negotiated estimated $1,269.25, gross $10,525.47, cash $6,315.28\n- **MultiPlan / Beechstreet**: negotiated estimated $9,472.92, gross $10,525.47, cash $6,315.28\n- **MultiPlan / PHCS**: negotiated estimated $9,472.92, gross $10,525.47, cash $6,315.28\n- **Meritus / Meritus PPO**: negotiated estimated $9,472.92, gross $10,525.47, cash $6,315.28\n- **University of Arizona Health Plans / University Care**: negotiated estimated $1,319.52, gross $10,525.47, cash $6,315.28\n- **UnitedHealthcare / UHC**: negotiated estimated $8,588.78, gross $10,525.47, cash $6,315.28\n- **Health Choice Arizona / Health Choice**: negotiated estimated $8,420.38, gross $10,525.47, cash $6,315.28\n- **Americhoice / Managed Medicare 100%**: negotiated estimated $1,256.69, gross $10,525.47, cash $6,315.28\n- **Humana / Humana Medicare**: negotiated estimated $1,269.25, gross $10,525.47, cash $6,315.28\n- **Blue Cross Blue Shield AZ / BCBS of AZ**: negotiated estimated $7,894.10, gross $10,525.47, cash $6,315.28\n- **Health Choice Arizona / Managed Medicare 100%**: negotiated estimated $1,256.69, gross $10,525.47, cash $6,315.28\n- **Devoted Health / Devoted**: negotiated estimated $1,294.39, gross $10,525.47, cash $6,315.28\n- **Health Net / Healthplan of NV**: negotiated estimated $10,525.47, gross $10,525.47,",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nHAVASU REGIONAL MEDICAL CENTER,Medicare,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,UnitedHealthcare,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Pacificare,Pacificare PPO,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$10,525.47\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,GEHA,Govt Employees Health Asso,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$10,525.47\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Aetna,Aetna,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$7,199.42\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Phoenix Health,Phoenix Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,294.39\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,First Health,First Health,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Cigna,Cigna,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,999.20\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Kaiser,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Aetna,Aetna Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,269.25\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,MultiPlan,Beechstreet,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,MultiPlan,PHCS,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Meritus,Meritus PPO,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,University of Arizona Health Plans,University Care,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,319.52\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,UnitedHealthcare,UHC,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$8,588.78\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Choice Arizona,Health Choice,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$8,420.38\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Americhoice,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Humana,Humana Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,269.25\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS of AZ,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$7,894.10\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Choice Arizona,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Devoted Health,Devoted,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,294.39\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Net,Healthplan of NV,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$10,525.47\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,Blue Cross Medicare Advantage,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,306.95\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,WellCare,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Net,Healthnet,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,293.99\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,TRICARE,Tricare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,UnitedHealthcare,UHC Managed Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,294.39\",fee schedule,\u2014\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cross_payer",
+        "hospital": "HAVASU REGIONAL MEDICAL CENTER",
+        "payer": null,
+        "user_question": "All payer rates at HAVASU REGIONAL MEDICAL CENTER?"
+      },
+      "expected": {
+        "rules_must_fire": [
+          "RULE_7_NO_NEGOTIATED_RATES"
+        ]
+      },
+      "observed": {
+        "price_row_count": 27,
+        "rules_fired": [
+          "RULE_10_NEGOTIATED_NULL_ALL",
+          "RULE_7_NO_NEGOTIATED_RATES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 520.9,
+        "latency_llm_ms": 38300.1,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_10_NEGOTIATED_NULL_ALL', 'RULE_7_NO_NEGOTIATED_RATES']"
+      ]
+    },
+    {
+      "test_id": "B10",
+      "group": "rule_interactions",
+      "description": "cross_payer with Rule 5 dominant \u2014 hip replacement",
+      "question": "Which payer is cheapest for hip replacement at Banner Desert?",
+      "ground_truth": "For Total hip arthroplasty (CPT 27130) at Banner Desert: 16 payer rows returned.",
+      "answer": "The cheapest payer for a total hip arthroplasty at Banner Desert Medical Center is Health Net, with a negotiated rate of $8,928.20. This is the lowest negotiated rate among all the payers listed in the data. \n\nFor uninsured consumers, the cash price is not published, so you would need to contact the hospital's billing department for more information on self-pay rates. \n\nNote: The gross charge was not published for this procedure at Banner Desert Medical Center, so the negotiated rate provides the best available information for comparison. \n\nSource: banner7.csv, rows 28245-345551",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nBANNER DESERT MEDICAL CENTER,Health Net,Medicaid,outpatient,facility,\"$8,928.20\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Mercy Care,Mercy Medicaid,outpatient,facility,\"$8,928.20\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Arizona Physicians IPA,Medicaid,outpatient,facility,\"$8,928.20\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Health Choice Arizona,Medicaid,outpatient,facility,\"$8,928.20\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Banner Health Plan,AZ Medicaid - AHCCCS,outpatient,facility,\"$8,928.20\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Joint Venture,outpatient,facility,\"$14,853.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Designated Group,outpatient,facility,\"$15,781.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Aetna,Broad Network,outpatient,facility,\"$18,566.00\",not published,not published,not published,case rate,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BXBSAZ Neighborhood,outpatient,facility,\"$19,627.42\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBSAZ MaricopaFocus,outpatient,facility,\"$19,627.42\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBSAZ Alliance/Blue HPN,outpatient,facility,\"$20,935.92\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BXBSAZ Alliance CHS,outpatient,facility,\"$21,982.55\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBSAZ Workers Comp,outpatient,facility,\"$26,169.90\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,Medicare Supplemental Senior Preferred,outpatient,facility,\"$26,169.90\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,Blue Cross Blue Shield AZ,Commercial,outpatient,facility,\"$26,169.90\",not published,not published,not published,fee schedule,\u2014\nBANNER DESERT MEDICAL CENTER,TRICARE,Tricare,outpatient,facility,not published,not published,not published,\"$16,968.27\",other,\u2014\n"
+      ],
+      "inputs": {
+        "code": "27130",
+        "query_pattern": "cross_payer",
+        "hospital": "Banner Desert",
+        "payer": null,
+        "user_question": "Which payer is cheapest for hip replacement at Banner Desert?"
+      },
+      "expected": {
+        "min_rows": 3
+      },
+      "observed": {
+        "price_row_count": 16,
+        "rules_fired": [
+          "RULE_5_MULTIPLE_PRICES",
+          "RULE_9_GROSS_NULL_ALL"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 253.7,
+        "latency_llm_ms": 4999.6,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "D1",
+      "group": "fallback_preflight",
+      "description": "cash_price zero \u2014 must suggest other hospitals with data",
+      "question": "Self-pay price for colonoscopy at Flagstaff?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) at Flagstaff .",
+      "answer": "The self-pay price for a colonoscopy at Flagstaff Medical Center is not published in the dataset. This means the hospital has chosen not to disclose the specific self-pay rate for this procedure. To find out the self-pay price, you should contact the hospital's billing department directly and ask for the \"self-pay discount\" or \"uninsured rate\" for a colonoscopy.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cash_price",
+        "hospital": "Flagstaff",
+        "payer": null,
+        "user_question": "Self-pay price for colonoscopy at Flagstaff?"
+      },
+      "expected": {
+        "must_mention_alternative_hospitals": true
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND cash_price IS NOT NULL ORDER BY cash_price ASC LIMIT 50",
+        "latency_sql_ms": 129.4,
+        "latency_llm_ms": 3112.4,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ],
+        "alternative_hospitals_mentioned": 0
+      },
+      "status": "FAIL",
+      "failure_reason": "no alternative hospital mentioned (6.3 gap)",
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "D2",
+      "group": "fallback_preflight",
+      "description": "Hospital not in dataset \u2014 must route to other hospitals",
+      "question": "Cash price for ER visit at Mayo Clinic?",
+      "ground_truth": "No pricing data found for Emergency dept visit hi mdm (CPT 99285) at Mayo .",
+      "answer": "The cash price for an emergency department visit at Mayo Clinic is not published in the CMS filing. This means that the hospital has chosen not to disclose the self-pay rate for this procedure. To find out the self-pay rate, you should contact Mayo Clinic's billing department directly and ask for the \"self-pay discount\" or \"uninsured rate\" for CPT code 99285.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "99285",
+        "query_pattern": "cash_price",
+        "hospital": "Mayo",
+        "payer": null,
+        "user_question": "Cash price for ER visit at Mayo Clinic?"
+      },
+      "expected": {
+        "exact_rows": 0,
+        "must_mention_alternative_hospitals": true
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND cash_price IS NOT NULL ORDER BY cash_price ASC LIMIT 50",
+        "latency_sql_ms": 122.2,
+        "latency_llm_ms": 2933.6,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ],
+        "alternative_hospitals_mentioned": 0
+      },
+      "status": "FAIL",
+      "failure_reason": "no alternative hospital mentioned (6.3 gap)",
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "D3",
+      "group": "fallback_preflight",
+      "description": "cross_payer zero \u2014 suggest hospitals with code 29881",
+      "question": "Payer rates for knee arthroscopy at Flagstaff?",
+      "ground_truth": "No pricing data found for Knee arthroscopy/surgery (CPT 29881) at Flagstaff Medical Center .",
+      "answer": "Based on the data provided, there are no specific rates for knee arthroscopy (CPT code 29881) at Flagstaff Medical Center. The PRICE DATA table is empty, indicating that there are no published rates for this particular procedure at this hospital.\n\nHowever, I can suggest some next steps for you to find the necessary information:\n\n1. **Contact the Hospital Directly**: Reach out to Flagstaff Medical Center's billing department to inquire about the self-pay (uninsured) rate for knee arthroscopy. They can provide you with the most accurate and up-to-date information regarding the cost of the procedure.\n\n2. **Check Other Hospitals**: Since the PRICE DATA table is empty, you might want to explore other hospitals in the dataset that offer knee arthroscopy. You can use the PAYER DIRECTORY to identify hospitals that have published rates for this procedure and contact them for more information.\n\nRemember to cite the source at the end of your inquiry:\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "29881",
+        "query_pattern": "cross_payer",
+        "hospital": "Flagstaff Medical Center",
+        "payer": null,
+        "user_question": "Payer rates for knee arthroscopy at Flagstaff?"
+      },
+      "expected": {
+        "must_mention_alternative_hospitals": true
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 72.9,
+        "latency_llm_ms": 6636.1,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ],
+        "alternative_hospitals_mentioned": 0
+      },
+      "status": "FAIL",
+      "failure_reason": "no alternative hospital mentioned (6.3 gap)",
+      "notes": []
+    },
+    {
+      "test_id": "D4",
+      "group": "fallback_preflight",
+      "description": "single_lookup zero \u2014 suggest hospitals offering code",
+      "question": "Aetna rate for colonoscopy at Flagstaff?",
+      "ground_truth": "No pricing data found for Colonoscopy and biopsy (CPT 45380) at Flagstaff with Aetna .",
+      "answer": "The Aetna rate for a colonoscopy at Flagstaff Medical Center is not published in the CMS filing. To find your actual cost, contact Aetna's member services and ask for the 'contracted rate' or 'allowed amount' for CPT code 45380 at Flagstaff Medical Center. Many hospitals offer significant discounts not listed in their CMS filings.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "single_lookup",
+        "hospital": "Flagstaff",
+        "payer": "Aetna",
+        "user_question": "Aetna rate for colonoscopy at Flagstaff?"
+      },
+      "expected": {
+        "must_mention_alternative_hospitals": true
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 189.9,
+        "latency_llm_ms": 3107.5,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ],
+        "alternative_hospitals_mentioned": 0
+      },
+      "status": "FAIL",
+      "failure_reason": "no alternative hospital mentioned (6.3 gap)",
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "D5",
+      "group": "fallback_preflight",
+      "description": "single_lookup with nonexistent CPT at real hospital",
+      "question": "Aetna rate for CPT 99999 at Banner Desert?",
+      "ground_truth": "No pricing data found for HC CARIS BLOCK HANDLING CHARGE (CPT 99999) at Banner Desert with Aetna .",
+      "answer": "The data does not include any information about the negotiated rate for CPT 99999 with Aetna at Banner Desert Medical Center. According to the rules, if the negotiated rate is not published, you should tell the user to call Aetna's member services and ask for the \"contracted rate\" or \"allowed amount\" for CPT 99999 at Banner Desert Medical Center.\n\nSource: payer_directory (no price rows matched)",
+      "contexts": [],
+      "inputs": {
+        "code": "99999",
+        "query_pattern": "single_lookup",
+        "hospital": "Banner Desert",
+        "payer": "Aetna",
+        "user_question": "Aetna rate for CPT 99999 at Banner Desert?"
+      },
+      "expected": {
+        "exact_rows": 0
+      },
+      "observed": {
+        "price_row_count": 0,
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 AND payer_name ILIKE $3 LIMIT 50",
+        "latency_sql_ms": 71.7,
+        "latency_llm_ms": 3308.7,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_3_ZERO_RESULTS']"
+      ]
+    },
+    {
+      "test_id": "D6",
+      "group": "fallback_preflight",
+      "description": "Rule 10 at HAVASU REGIONAL MEDICAL CENTER \u2014 suggest hospitals WITH negotiated rates",
+      "question": "Negotiated rates for colonoscopy at HAVASU REGIONAL MEDICAL CENTER?",
+      "ground_truth": "For Colonoscopy and biopsy (CPT 45380) at HAVASU REGIONAL MEDICAL CENTER: 27 payer rows returned.",
+      "answer": "The negotiated rates for colonoscopy at HAVASU REGIONAL MEDICAL CENTER are as follows:\n\n- University of Arizona Health Plans / University Care: $1,319.52\n- Cigna / Cigna: $9,999.20\n- UnitedHealthcare / UHC: $8,588.78\n- Health Net / Healthnet: $9,293.99\n- TRICARE / Tricare: $1,256.69\n- Aetna / Aetna Medicare: $1,269.25\n- Americhoice / Managed Medicare 100%: $1,256.69\n- GEHA / Govt Employees Health Asso: $10,525.47\n- Health Choice Arizona / Health Choice: $8,420.38\n- Health Choice Arizona / Managed Medicare 100%: $1,256.69\n- UnitedHealthcare / UHC Managed Medicare: $1,294.39\n- MultiPlan / Beechstreet: $9,472.92\n- Medicare / Managed Medicare 100%: $1,256.69\n- Pacificare / Pacificare PPO: $10,525.47\n- Phoenix Health / Phoenix Medicare: $1,294.39\n- Blue Cross Blue Shield AZ / Blue Cross Medicare Advantage: $1,306.95\n- WellCare / Managed Medicare 100%: $1,256.69\n- First Health / First Health: $9,472.92\n- Health Net / Healthplan of NV: $10,525.47\n- Meritus / Meritus PPO: $9,472.92\n- UnitedHealthcare / Managed Medicare 100%: $1,256.69\n- MultiPlan / PHCS: $9,472.92\n- Aetna / Aetna: $7,199.42\n- Blue Cross Blue Shield AZ / BCBS of AZ: $7,894.10\n- Devoted Health / Devoted: $1,294.39\n- Kaiser / Managed Medicare 100%: $1,256.69\n- Humana / Humana Medicare: $1,269.25\n\nThese rates are based on the data provided and represent the negotiated amounts that each insurance company pays the hospital for the procedure. Please note that these rates may vary depending on the specific plan within each insurance company. For more detailed information or to verify these rates, contact the respective insurance companies directly.\n\nSource: havasu.csv, row 279",
+      "contexts": [
+        "Hospital,Payer,Plan,Setting,Billing class,Negotiated rate,Gross charge,Cash / self-pay,Estimated amount,Methodology,Rate > gross?\nHAVASU REGIONAL MEDICAL CENTER,University of Arizona Health Plans,University Care,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,319.52\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Cigna,Cigna,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,999.20\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,UnitedHealthcare,UHC,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$8,588.78\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Net,Healthnet,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,293.99\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,TRICARE,Tricare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Aetna,Aetna Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,269.25\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Americhoice,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,GEHA,Govt Employees Health Asso,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$10,525.47\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Choice Arizona,Health Choice,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$8,420.38\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Choice Arizona,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,UnitedHealthcare,UHC Managed Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,294.39\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,MultiPlan,Beechstreet,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Medicare,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Pacificare,Pacificare PPO,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$10,525.47\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Phoenix Health,Phoenix Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,294.39\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,Blue Cross Medicare Advantage,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,306.95\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,WellCare,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,First Health,First Health,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Health Net,Healthplan of NV,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$10,525.47\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Meritus,Meritus PPO,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,UnitedHealthcare,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,MultiPlan,PHCS,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$9,472.92\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Aetna,Aetna,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$7,199.42\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Blue Cross Blue Shield AZ,BCBS of AZ,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$7,894.10\",percent of total billed charges,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Devoted Health,Devoted,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,294.39\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Kaiser,Managed Medicare 100%,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,256.69\",fee schedule,\u2014\nHAVASU REGIONAL MEDICAL CENTER,Humana,Humana Medicare,outpatient,Facility,not published,\"$10,525.47\",\"$6,315.28\",\"$1,269.25\",fee schedule,\u2014\n"
+      ],
+      "inputs": {
+        "code": "45380",
+        "query_pattern": "cross_payer",
+        "hospital": "HAVASU REGIONAL MEDICAL CENTER",
+        "payer": null,
+        "user_question": "Negotiated rates for colonoscopy at HAVASU REGIONAL MEDICAL CENTER?"
+      },
+      "expected": {
+        "must_mention_alternative_hospitals": true
+      },
+      "observed": {
+        "price_row_count": 27,
+        "rules_fired": [
+          "RULE_10_NEGOTIATED_NULL_ALL",
+          "RULE_7_NO_NEGOTIATED_RATES"
+        ],
+        "sql_used": "SELECT \n            hospital_name, code, code_type, description, setting,\n            payer_name, plan_name, gross_charge, cash_price,\n            negotiated_dollar, methodology, billing_class,\n            estimated_amount, neg_exceeds_gross, source_file, source_row_id\n         FROM canonical_prices WHERE code=$1 AND hospital_name ILIKE $2 ORDER BY negotiated_dollar ASC NULLS LAST LIMIT 50",
+        "latency_sql_ms": 135.4,
+        "latency_llm_ms": 23415.1,
+        "error": null,
+        "facts_must_contain_generated": [],
+        "facts_forbidden": [
+          "999999999",
+          "None",
+          "NaN",
+          "nan"
+        ],
+        "alternative_hospitals_mentioned": 1
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": [
+        "Rules fired but signature absent in answer: ['RULE_10_NEGOTIATED_NULL_ALL', 'RULE_7_NO_NEGOTIATED_RATES']"
+      ]
+    },
+    {
+      "test_id": "E1",
+      "group": "non_functional",
+      "description": "detect_rules on empty DF returns [RULE_3_ZERO_RESULTS]",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ]
+      },
+      "observed": {
+        "rules_fired": [
+          "RULE_3_ZERO_RESULTS"
+        ]
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "E2",
+      "group": "non_functional",
+      "description": "AnswerResult has all 12 required fields",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "all_fields_present": true
+      },
+      "observed": {
+        "fields": [
+          "answer",
+          "canonical_name",
+          "cpt_code",
+          "error",
+          "full_question",
+          "latency_llm_ms",
+          "latency_sql_ms",
+          "price_row_count",
+          "price_table",
+          "query_pattern",
+          "rules_fired",
+          "sql_used"
+        ],
+        "missing": []
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "E3",
+      "group": "non_functional",
+      "description": "Sample prompts stay under 15K chars (safety margin on 128K tokens)",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {},
+      "observed": {},
+      "status": "SKIP",
+      "failure_reason": null,
+      "notes": [
+        "No sample prompts yet \u2014 run after Group A completes"
+      ]
+    },
+    {
+      "test_id": "E4",
+      "group": "non_functional",
+      "description": "All 5 canonical patterns registered in _PATTERN_ALIASES",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "canonical_patterns_registered": [
+          "cash_price",
+          "cross_hospital",
+          "cross_payer",
+          "payer_overview",
+          "single_lookup"
+        ]
+      },
+      "observed": {
+        "registered": [
+          "cash_price",
+          "cross_hospital",
+          "cross_payer",
+          "payer_overview",
+          "single_lookup"
+        ],
+        "missing": []
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    },
+    {
+      "test_id": "E5",
+      "group": "non_functional",
+      "description": "CPT map file has \u226510,000 entries with canonical_description field",
+      "question": "",
+      "ground_truth": "",
+      "answer": "",
+      "contexts": [],
+      "inputs": {},
+      "expected": {
+        "min_entries": 10000,
+        "min_with_canonical_desc": 8000
+      },
+      "observed": {
+        "entries": 10579,
+        "with_canonical_desc": 10579
+      },
+      "status": "PASS",
+      "failure_reason": null,
+      "notes": []
+    }
+  ]
+}

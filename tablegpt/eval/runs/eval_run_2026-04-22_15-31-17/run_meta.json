@@ -1,0 +1,12 @@
+{
+  "run_id": "2026-04-22_15-31-17",
+  "timestamp": "2026-04-22T15:38:54.246926",
+  "queries_path": "/home/sputtane/CAPSTONE/tablegpt/eval/eval_queries.jsonl",
+  "model_path": "/home/sputtane/.cache/huggingface/hub/models--tablegpt--TableGPT2-7B/snapshots/c0ef9cb136c28f3617d51e1900e474ffb780037c",
+  "data_dir": "/home/sputtane/CAPSTONE/data",
+  "total_queries": 95,
+  "successful": 95,
+  "failed": 0,
+  "total_elapsed_s": 449.2,
+  "by_stratum": {}
+}
