@@ -3,50 +3,52 @@
 retrieval_pipeline.py  —  Team Ohio, Hospital Price Transparency Project
 ================================================================================
 
-WHAT THIS SCRIPT DOES:
-    Implements the full retrieval pipeline for the QA system.
+PIPELINE FLOW:
+    User Query
+        ↓
+    Stage 1 — ChromaDB    : semantic search → top-k CPT codes
+        ↓
+    resolve_procedure()   : check if top-1 is ambiguous
+        ↓ (if ambiguous)  → return options to UI for user to pick
+        ↓ (if resolved)   → continue with single code
+    Stage 2 — DuckDB      : fetch price rows from parquet
+        ↓
+    Stage 3 — Reranker    : cross-encoder scoring → top-5 rows
+        ↓
+    Stage 4 — Winner      : select single best CPT code
+        ↓
+    format_for_tablegpt() : structured prompt for TableGPT
 
-    Stage 1 — ChromaDB: semantic search over CPT codes
-        - Embeds the user query using the same model used during vectorization
-        - Finds top-k most similar CPT codes from ChromaDB
-        - Returns matched CPT codes + similarity scores
-
-    Stage 2 — DuckDB: price lookup from parquet
-        - Queries canonical_prices.parquet for price rows matching CPT codes
-        - Optional filters: hospital_name, payer_name, setting
-        - Streams directly from parquet — no RAM load
-
-    Stage 3 — Reranker: cross-encoder scoring
-        - Scores each retrieved price row against the original query
-        - Keeps top-k most relevant rows for TableGPT
-
-    Output — format_for_tablegpt():
-        - Converts final rows into a structured prompt for TableGPT
-
-WHAT IS NOT IN THIS SCRIPT:
-    - vectorize.py handles ChromaDB ingestion (run that first)
-    - build_cpt_map.py handles JSON creation (run that before vectorize.py)
-    - TableGPT integration is downstream of this script
+FILES NEEDED (same directory):
+    chroma_db/                   built by vectorize.py
+    canonical_prices.parquet     canonical MRF price data
+    cpt_description_map_v3.json  built by build_cpt_map.py
+    ambiguity_map.json           built by teammate
 
 HOW TO USE:
+    # Single query
+    python retrieval_pipeline.py --query "colonoscopy with biopsy" --hospital "Banner"
 
-    As a module (import into your TableGPT integration):
-        from retrieval_pipeline import initialize, retrieve, format_for_tablegpt
-        initialize()
-        result = retrieve("colonoscopy with biopsy", hospital_name="Banner")
-        prompt = format_for_tablegpt(result, "colonoscopy with biopsy at Banner")
+    # With all filters
+    python retrieval_pipeline.py \
+        --query    "total knee replacement" \
+        --hospital "HonorHealth" \
+        --payer    "Aetna" \
+        --setting  "inpatient"
 
-    As a standalone script (test queries):
-        python retrieval_pipeline.py
+    # Show TableGPT prompt
+    python retrieval_pipeline.py --query "chest X-ray" --prompt
 
-DEPENDENCIES:
-    pip install sentence-transformers chromadb duckdb pandas torch
+    # Interactive mode
+    python retrieval_pipeline.py --interactive
 ================================================================================
 """
 
 import json
 import os
 import math
+import argparse
+import shlex
 
 import duckdb
 import pandas as pd
@@ -55,47 +57,39 @@ import chromadb
 from sentence_transformers import SentenceTransformer, CrossEncoder
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Configuration — update paths to match your setup
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ── Configuration ─────────────────────────────────────────────────────────────
 
-CHROMA_DB_DIR = "./chroma_db_v2"
-PARQUET_PATH  = "./canonical_prices.parquet"
-CPT_MAP_PATH  = "./cpt_description_map_v2.json"
+CHROMA_DB_DIR  = "./chroma_db_v3"
+PARQUET_PATH   = "./canonical_prices.parquet"
+CPT_MAP_PATH   = "./cpt_description_map_v3.json"
+AMBIGUITY_PATH = "./ambiguity_map.json"
 
-# Must match the model used in vectorize.py exactly
-# If you re-vectorized with pritamdeka/S-PubMedBert-MS-MARCO, change this too
-EMBED_MODEL  = "pritamdeka/S-PubMedBert-MS-MARCO"
-RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+EMBED_MODEL    = "pritamdeka/S-PubMedBert-MS-MARCO"
+RERANK_MODEL   = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
-# Retrieval settings
-TOP_K_CHROMA   = 10    # CPT codes returned from ChromaDB
-DUCKDB_LIMIT   = 200   # max price rows fetched per query
-TOP_K_RERANKER = 5     # rows kept after reranking for TableGPT
+TOP_K_CHROMA   = 10
+DUCKDB_LIMIT   = 200
+TOP_K_RERANKER = 5
+
+DISPLAY_COLS = [
+    'hospital_name', 'code', 'canonical_description',
+    'payer_name', 'negotiated_dollar', 'setting'
+]
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Global state — loaded once by initialize()
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ── Global state ──────────────────────────────────────────────────────────────
 
-_embed_model      = None
-_reranker         = None
+_embed_model       = None
+_reranker          = None
 _chroma_collection = None
-_cpt_map          = None
-_device           = None
+_cpt_map           = None
+_ambiguity_map     = None
+_device            = None
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Initialization
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ── Initialization ────────────────────────────────────────────────────────────
 
-def _detect_device() -> str:
-    """
-    Detect best available device:
-        CUDA  → Nvidia GPU
-        MPS   → Apple Silicon GPU
-        CPU   → fallback
-    """
+def _detect_device():
     if torch.cuda.is_available():
         name = torch.cuda.get_device_name(0)
         vram = torch.cuda.get_device_properties(0).total_memory / 1e9
@@ -110,97 +104,73 @@ def _detect_device() -> str:
 
 def initialize():
     """
-    Load all models and connect to ChromaDB.
-    Call this ONCE before running any queries.
-    Keeps models in memory for fast repeated queries.
+    Load all models, connect to ChromaDB, load CPT map and ambiguity map.
+    Call once at startup.
     """
-    global _embed_model, _reranker, _chroma_collection, _cpt_map, _device
+    global _embed_model, _reranker, _chroma_collection
+    global _cpt_map, _ambiguity_map, _device
 
     print("Initializing retrieval pipeline...")
-    print("="*60)
+    print("=" * 60)
 
-    # Detect device
     print("\n[1] Detecting device...")
     _device = _detect_device()
 
-    # Load embedding model — MUST match model used in vectorize.py
     print(f"\n[2] Loading embedding model: {EMBED_MODEL}")
-    print(f"    (Cached locally after first download)")
     try:
         _embed_model = SentenceTransformer(EMBED_MODEL, device=_device)
         print(f"    -> Loaded on {_device.upper()}")
     except Exception as e:
-        print(f"    -> Failed on {_device.upper()}: {e}")
-        print(f"    -> Retrying on CPU...")
+        print(f"    -> Failed: {e} — retrying on CPU")
         _device      = 'cpu'
         _embed_model = SentenceTransformer(EMBED_MODEL, device='cpu')
         print(f"    -> Loaded on CPU")
 
-    # Load reranker
     print(f"\n[3] Loading reranker: {RERANK_MODEL}")
     try:
         _reranker = CrossEncoder(RERANK_MODEL, device=_device)
         print(f"    -> Loaded on {_device.upper()}")
     except Exception as e:
-        print(f"    -> Failed on {_device.upper()}: {e}")
-        print(f"    -> Retrying on CPU...")
+        print(f"    -> Failed: {e} — retrying on CPU")
         _reranker = CrossEncoder(RERANK_MODEL, device='cpu')
         print(f"    -> Loaded on CPU")
 
-    # Connect to ChromaDB
     print(f"\n[4] Connecting to ChromaDB: {CHROMA_DB_DIR}")
     client             = chromadb.PersistentClient(path=CHROMA_DB_DIR)
     _chroma_collection = client.get_collection("cpt_codes")
-    print(f"    -> Connected. {_chroma_collection.count():,} vectors in collection")
+    print(f"    -> {_chroma_collection.count():,} vectors")
 
-    # Load CPT map
     print(f"\n[5] Loading CPT map: {CPT_MAP_PATH}")
     with open(CPT_MAP_PATH, encoding='utf-8') as f:
         _cpt_map = json.load(f)
-    print(f"    -> {len(_cpt_map):,} codes loaded")
+    print(f"    -> {len(_cpt_map):,} codes")
 
-    print("\n" + "="*60)
-    print("Pipeline ready. Call retrieve() to run queries.")
-    print("="*60)
+    print(f"\n[6] Loading ambiguity map: {AMBIGUITY_PATH}")
+    with open(AMBIGUITY_PATH, encoding='utf-8') as f:
+        _ambiguity_map = json.load(f)
+    ambiguous = sum(1 for v in _ambiguity_map.values() if len(v) > 1)
+    print(f"    -> {len(_ambiguity_map):,} groups, {ambiguous:,} ambiguous")
+
+    print("\n" + "=" * 60)
+    print("Pipeline ready.")
+    print("=" * 60)
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Stage 1: ChromaDB Semantic Search
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+def _check_initialized():
+    if _embed_model is None:
+        raise RuntimeError("Call initialize() first.")
 
-def search_cpt_codes(
-    query: str,
-    top_k: int = TOP_K_CHROMA
-) -> list[str]:
-    """
-    Stage 1: Find the top-k CPT codes most relevant to the user query.
 
-    How it works:
-        1. Embed the query using the same model as vectorization
-        2. ChromaDB computes cosine similarity against all 10,579 CPT vectors
-        3. Returns the top-k closest CPT codes
+# ── Stage 1: ChromaDB ─────────────────────────────────────────────────────────
 
-    The vectors in ChromaDB encode embed_text which contains:
-        canonical_description + all unique MRF descriptions for that code
-    This means the search understands both clean procedure names
-    and hospital billing abbreviations.
-
-    Args:
-        query : natural language user question
-        top_k : how many CPT codes to return (default 10)
-
-    Returns:
-        list of CPT code strings e.g. ['45380', '44389', '45378', ...]
-    """
+def search_cpt_codes(query, top_k=TOP_K_CHROMA):
+    """Embed query and find top-k CPT codes from ChromaDB."""
     _check_initialized()
 
-    # Embed the query
     query_vec = _embed_model.encode(
-        [query],
-        normalize_embeddings=True
+        [query], normalize_embeddings=True
     ).tolist()
 
-    # Query ChromaDB
     results = _chroma_collection.query(
         query_embeddings = query_vec,
         n_results        = top_k,
@@ -208,84 +178,74 @@ def search_cpt_codes(
     )
 
     codes        = [m['code'] for m in results['metadatas'][0]]
-    distances    = results['distances'][0]
-    descriptions = [m['canonical_description'] for m in results['metadatas'][0]]
-
-    print(f"[Stage 1] ChromaDB matched {len(codes)} CPT codes:")
-    for i, (code, desc, dist) in enumerate(zip(codes, descriptions, distances), 1):
-        print(f"  {i:>2}. CPT {code}  sim={1-dist:.4f}  {desc}")
+    import re
+    view_match = re.search(r'\b(\d+)\s*view', query.lower())
+    if view_match:
+        view_num = view_match.group(1)
+        preferred = [
+            c for c in codes
+            if view_num in _cpt_map.get(c, {})
+                              .get('canonical_description', '').lower()
+        ]
+        if preferred:
+            # Put preferred codes first, keep rest after
+            rest = [c for c in codes if c not in preferred]
+            codes = preferred + rest
+            print(f"  -> Boosted codes matching '{view_num} view': {preferred}")
 
     return codes
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Stage 2: DuckDB Price Lookup
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ── Disambiguation ────────────────────────────────────────────────────────────
 
-def fetch_price_rows(
-    codes: list[str],
-    hospital_name: str = None,
-    payer_name: str    = None,
-    setting: str       = None
-) -> pd.DataFrame:
+def resolve_procedure(top_code):
     """
-    Stage 2: Fetch actual price rows from the canonical parquet for the
-    matched CPT codes.
-
-    How it works:
-        DuckDB queries canonical_prices.parquet directly — no RAM load.
-        Filters narrow results by hospital, payer, and setting.
-        Only rows with at least one price field are returned.
-
-    Args:
-        codes         : list of CPT codes from Stage 1
-        hospital_name : optional partial hospital name filter (case insensitive)
-        payer_name    : optional partial payer name filter (case insensitive)
-        setting       : optional exact setting filter ('inpatient'/'outpatient')
+    Check if top-1 ChromaDB result is ambiguous.
 
     Returns:
-        DataFrame with price rows, enriched with canonical_description column
+        {'type': 'resolved',  'code': '45380', 'description': '...'}
+        {'type': 'ambiguous', 'canonical': '...', 'options': [{code, label}, ...]}
+    """
+    _check_initialized()
+
+    entry     = _cpt_map.get(top_code, {})
+    canonical = entry.get('canonical_description', top_code)
+    options   = _ambiguity_map.get(canonical, [])
+
+    if len(options) <= 1:
+        return {'type': 'resolved', 'code': top_code, 'description': canonical}
+
+    return {'type': 'ambiguous', 'canonical': canonical, 'options': options}
+
+
+# ── Stage 2: DuckDB ───────────────────────────────────────────────────────────
+
+def fetch_price_rows(codes, hospital_name=None, payer_name=None, setting=None):
+    """
+    Query canonical_prices.parquet for price rows matching CPT codes.
+    Uses DuckDB — no RAM load. Optional filters by hospital, payer, setting.
     """
     _check_initialized()
 
     if not codes:
         return pd.DataFrame()
 
-    # Build SQL IN clause
-    codes_sql = (
-        tuple(codes) if len(codes) > 1
-        else f"('{codes[0]}')"
-    )
+    codes_sql = tuple(codes) if len(codes) > 1 else f"('{codes[0]}')"
 
-    # Build optional WHERE filters
     filters = []
     if hospital_name:
-        filters.append(
-            f"LOWER(hospital_name) LIKE '%{hospital_name.lower()}%'"
-        )
+        filters.append(f"LOWER(hospital_name) LIKE '%{hospital_name.lower()}%'")
     if payer_name:
-        filters.append(
-            f"LOWER(payer_name) LIKE '%{payer_name.lower()}%'"
-        )
+        filters.append(f"LOWER(payer_name) LIKE '%{payer_name.lower()}%'")
     if setting:
         filters.append(f"setting = '{setting}'")
-
-    extra_filters = ("AND " + " AND ".join(filters)) if filters else ""
+    extra = ("AND " + " AND ".join(filters)) if filters else ""
 
     sql = f"""
         SELECT
-            hospital_name,
-            code,
-            description,
-            payer_name,
-            plan_name,
-            setting,
-            gross_charge,
-            cash_price,
-            negotiated_dollar,
-            estimated_amount,
-            methodology,
-            billing_class
+            hospital_name, code, description, payer_name, plan_name,
+            setting, gross_charge, cash_price, negotiated_dollar,
+            estimated_amount, methodology, billing_class
         FROM '{PARQUET_PATH}'
         WHERE code      IN {codes_sql}
         AND   code_type = 'CPT'
@@ -295,63 +255,28 @@ def fetch_price_rows(
             negotiated_dollar IS NOT NULL OR
             estimated_amount  IS NOT NULL
         )
-        {extra_filters}
+        {extra}
         LIMIT {DUCKDB_LIMIT}
     """
 
     df = duckdb.sql(sql).df()
-
-    # Add canonical description from CPT map for display
-    # (replaces inconsistent hospital MRF descriptions with clean CMS label)
     df['canonical_description'] = df['code'].apply(
         lambda c: _cpt_map.get(c, {}).get('canonical_description', c)
     )
 
-    print(f"\n[Stage 2] DuckDB returned {len(df):,} price rows "
-          f"for {len(codes)} CPT codes")
+    print(f"\n[Stage 2] DuckDB returned {len(df):,} rows for {len(codes)} code(s)")
     if df.empty:
-        print(f"  -> No rows found. Check hospital/payer spelling or "
-              f"try without filters.")
+        print(f"  -> No rows. Try relaxing or removing filters.")
 
     return df
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Stage 3: Cross-Encoder Reranking
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ── Stage 3: Reranker ─────────────────────────────────────────────────────────
 
-def rerank_rows(
-    query: str,
-    df: pd.DataFrame,
-    top_k: int = TOP_K_RERANKER
-) -> pd.DataFrame:
+def rerank_rows(query, df, top_k=TOP_K_RERANKER):
     """
-    Stage 3: Rerank price rows using a cross-encoder.
-
-    How it works:
-        ChromaDB finds CPT codes independently of the price data.
-        DuckDB fetches up to 200 price rows for those codes.
-        The reranker reads BOTH the query and each row together
-        and scores relevance precisely.
-
-        Each row is converted to text:
-            "[procedure] at [hospital] with [payer] [setting] rate $[amount]"
-
-        The cross-encoder then scores each (query, row_text) pair.
-        Higher score = more relevant to the query.
-
-    Why reranking matters:
-        Without it, the top result from DuckDB is arbitrary (first 200 rows).
-        With it, the most relevant hospital+payer+procedure combination
-        for the specific query surfaces to the top.
-
-    Args:
-        query : original user query
-        df    : DataFrame from Stage 2
-        top_k : how many rows to keep for TableGPT (default 5)
-
-    Returns:
-        DataFrame of top_k rows sorted by rerank_score descending
+    Score each price row against the query using cross-encoder.
+    Returns top_k rows sorted by relevance score descending.
     """
     _check_initialized()
 
@@ -359,8 +284,7 @@ def rerank_rows(
         print(f"\n[Stage 3] No rows to rerank")
         return df
 
-    # Convert each row to a text string for the cross-encoder
-    def row_to_text(row) -> str:
+    def row_to_text(row):
         desc     = row.get('canonical_description', row.get('description', ''))
         hospital = row.get('hospital_name', '')
         payer    = row.get('payer_name', '')
@@ -369,43 +293,32 @@ def rerank_rows(
         return f"{desc} at {hospital} with {payer} {setting} rate ${rate}"
 
     row_texts = df.apply(row_to_text, axis=1).tolist()
+    pairs     = [(query, rt) for rt in row_texts]
+    scores    = _reranker.predict(pairs)
 
-    # Score each (query, row_text) pair with the cross-encoder
-    pairs  = [(query, rt) for rt in row_texts]
-    scores = _reranker.predict(pairs)
-
-    # Sort by score, keep top_k
     df = df.copy()
     df['rerank_score'] = scores
-    df = df.sort_values('rerank_score', ascending=False)
-    df = df.head(top_k).reset_index(drop=True)
+    df = df.sort_values('rerank_score', ascending=False).head(top_k)
+    df = df.reset_index(drop=True)
 
-    print(f"\n[Stage 3] Reranked {len(row_texts)} rows → keeping top {top_k}")
-    print(f"  Score range: {scores.min():.3f} to {scores.max():.3f}")
+    print(f"\n[Stage 3] Reranked {len(row_texts)} rows → kept top {top_k}")
+    print(f"  Score range: {scores.min():.3f} → {scores.max():.3f}")
 
     return df
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Full Pipeline
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ── Full Pipeline ─────────────────────────────────────────────────────────────
 
-def retrieve(
-    query: str,
-    hospital_name: str  = None,
-    payer_name: str     = None,
-    setting: str        = None,
-    top_k_chroma: int   = TOP_K_CHROMA,
-    top_k_reranker: int = TOP_K_RERANKER
-) -> pd.DataFrame:
+def retrieve(query, hospital_name=None, payer_name=None,
+             setting=None, top_k_chroma=TOP_K_CHROMA,
+             top_k_reranker=TOP_K_RERANKER):
     """
     Full retrieval pipeline.
-    Returns price rows for the single best-matching CPT code.
 
-    Stage 1 — ChromaDB : finds top-k candidate CPT codes
-    Stage 2 — DuckDB   : fetches price rows for those codes
-    Stage 3 — Reranker : scores rows, selects the top-scoring CPT code
-    Stage 4 — Filter   : returns all rows for that one winning CPT code
+    Returns:
+        pd.DataFrame  — price rows for winning CPT code
+        dict          — {'type': 'ambiguous', ...} — disambiguation needed
+        empty DataFrame — no results
     """
     print(f"\n{'='*60}")
     print(f"QUERY : {query}")
@@ -420,211 +333,145 @@ def retrieve(
         print("No CPT codes matched.")
         return pd.DataFrame()
 
+    # Disambiguation check
+    resolution = resolve_procedure(codes[0])
+    if resolution['type'] == 'ambiguous':
+        print(f"\n[Disambiguation needed]")
+        print(f"  '{resolution['canonical']}' matches "
+              f"{len(resolution['options'])} procedures:")
+        for opt in resolution['options']:
+            print(f"    CPT {opt['code']} — {opt['label']}")
+        return resolution
+
+    resolved_code = resolution['code']
+    print(f"\n[Resolved] CPT {resolved_code} — {resolution['description']}")
+
     # Stage 2 — DuckDB
-    df = fetch_price_rows(codes, hospital_name, payer_name, setting)
+    df = fetch_price_rows([resolved_code], hospital_name, payer_name, setting)
     if df.empty:
         return pd.DataFrame()
 
-    # Stage 3 — Reranker → find winning CPT code
+    # Stage 3 — Reranker
     reranked = rerank_rows(query, df, top_k=top_k_reranker)
     if reranked.empty:
         return pd.DataFrame()
 
-    # Stage 4 — Select single best CPT code
-    winning_code = reranked.iloc[0]['code']
-    winning_desc = reranked.iloc[0]['canonical_description']
+    # Stage 4 — Winning code → all rows for that code sorted by price
+    winning_code  = reranked.iloc[0]['code']
+    winning_desc  = reranked.iloc[0]['canonical_description']
     winning_score = reranked.iloc[0]['rerank_score']
 
-    print(f"\n[Stage 4] Winning CPT code selected:")
-    print(f"  Code        : {winning_code}")
-    print(f"  Description : {winning_desc}")
-    print(f"  Rerank score: {winning_score:.4f}")
-
-    # Return all rows from DuckDB result for that one code
     final_df = df[df['code'] == winning_code].copy()
-    final_df = final_df.sort_values(
-        'negotiated_dollar', ascending=True
-    ).reset_index(drop=True)
+    final_df = final_df.sort_values('negotiated_dollar', ascending=True)
+    final_df = final_df.reset_index(drop=True)
 
-    print(f"  Rows returned: {len(final_df)} "
-          f"(all price rows for CPT {winning_code})")
+    print(f"\n[Stage 4] Winning CPT: {winning_code} — {winning_desc}")
+    print(f"  Rerank score : {winning_score:.4f}")
+    print(f"  Rows returned: {len(final_df)}")
 
     print(f"\n{'='*60}")
     print(f"RESULT: CPT {winning_code} — {winning_desc}")
     print(f"{'='*60}\n")
-
-    display_cols = [c for c in [
-        'hospital_name', 'code', 'canonical_description',
-        'payer_name', 'negotiated_dollar', 'setting'
-    ] if c in final_df.columns]
-    print(final_df[display_cols].to_string(index=False))
+    avail = [c for c in DISPLAY_COLS if c in final_df.columns]
+    print(final_df[avail].to_string(index=False))
 
     return final_df
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# TableGPT Formatting
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-def format_for_tablegpt(df: pd.DataFrame, query: str) -> str:
-    """
-    Convert the retrieved rows into a structured prompt for TableGPT.
 
-    TableGPT receives this as context and generates a grounded natural
-    language answer citing actual hospital and payer data.
+# ── TableGPT Formatting ───────────────────────────────────────────────────────
 
-    Args:
-        df    : DataFrame from retrieve()
-        query : original user question
-
-    Returns:
-        Formatted prompt string ready to pass to TableGPT
-    """
+def format_for_tablegpt(df, query):
     if df.empty:
         return f"No price data found for: {query}"
 
-    display_cols = [c for c in [
+    cols = [c for c in [
         'hospital_name', 'canonical_description', 'payer_name',
         'plan_name', 'setting', 'gross_charge', 'cash_price',
         'negotiated_dollar', 'estimated_amount', 'methodology'
     ] if c in df.columns]
-
-    table_str = df[display_cols].to_string(index=False)
 
     return f"""You are a hospital price transparency assistant.
 
 User question: {query}
 
 Retrieved price data (source: Arizona hospital machine-readable files):
-{table_str}
+{df[cols].to_string(index=False)}
 
 Instructions:
-- Answer using ONLY the data above — do not estimate or invent prices
-- Always cite the hospital name, payer name, and rate in your answer
-- If negotiated_dollar exceeds gross_charge, flag this as anomalous
+- Answer using ONLY the data above
+- Always cite hospital name, payer name, and rate
+- If negotiated_dollar exceeds gross_charge, flag it
 - If multiple hospitals show different rates, present the range
-- If data is incomplete or missing, say so explicitly
+- If data is incomplete, say so explicitly
 """
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# Internal helpers
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ── Disambiguation handler ────────────────────────────────────────────────────
 
-def _check_initialized():
-    if _embed_model is None:
-        raise RuntimeError(
-            "Pipeline not initialized. Call initialize() first."
-        )
+def handle_disambiguation(resolution, query, hospital_name=None,
+                          payer_name=None, setting=None, show_prompt=False):
+    """Prompt user to pick from ambiguous options, then run normal flow."""
+    options = resolution['options']
+    print(f"\nWhich '{resolution['canonical']}' procedure did you mean?")
+    for i, opt in enumerate(options, 1):
+        print(f"  {i:>2}. CPT {opt['code']} — {opt['label']}")
+
+    choice = input("\nEnter number or CPT code: ").strip()
+
+    if choice.isdigit() and 1 <= int(choice) <= len(options):
+        chosen_code = options[int(choice) - 1]['code']
+    else:
+        chosen_code = choice.strip().upper()
+
+    print(f"\n-> Selected CPT {chosen_code}")
+
+    df = fetch_price_rows([chosen_code], hospital_name, payer_name, setting)
+    if df.empty:
+        return pd.DataFrame()
+
+    reranked     = rerank_rows(query, df, top_k=TOP_K_RERANKER)
+    winning_code = reranked.iloc[0]['code']
+    final_df     = df[df['code'] == winning_code].copy()
+    final_df     = final_df.sort_values('negotiated_dollar').reset_index(drop=True)
+
+    avail = [c for c in DISPLAY_COLS if c in final_df.columns]
+    print(f"\n{'='*60}")
+    print(f"RESULT: CPT {winning_code}")
+    print(f"{'='*60}\n")
+    print(final_df[avail].to_string(index=False))
+
+    if show_prompt:
+        print(f"\n{'='*60}\nTableGPT prompt:\n{'='*60}")
+        print(format_for_tablegpt(final_df, query))
+
+    return final_df
 
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-# CLI — run queries directly from the terminal
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-"""
-USAGE EXAMPLES:
-
-    # Basic query — procedure only
-    python retrieval_pipeline.py --query "colonoscopy with biopsy"
-
-    # With hospital filter
-    python retrieval_pipeline.py --query "colonoscopy with biopsy" --hospital "Banner"
-
-    # With hospital + payer filter
-    python retrieval_pipeline.py \
-        --query    "colonoscopy with biopsy" \
-        --hospital "Banner" \
-        --payer    "Aetna"
-
-    # With all filters
-    python retrieval_pipeline.py \
-        --query    "total knee replacement" \
-        --hospital "HonorHealth" \
-        --payer    "Blue Cross" \
-        --setting  "inpatient"
-
-    # Control how many results to return
-    python retrieval_pipeline.py \
-        --query  "MRI brain scan" \
-        --top_k  10
-
-    # Show the TableGPT prompt at the end
-    python retrieval_pipeline.py \
-        --query  "colonoscopy with biopsy" \
-        --payer  "Aetna" \
-        --prompt
-
-    # Interactive mode — keeps asking for queries until you type 'exit'
-    python retrieval_pipeline.py --interactive
-"""
-
-import argparse
-
+# ── CLI ───────────────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(
-        description="Team Ohio — Hospital Price Transparency Retrieval Pipeline",
-        formatter_class=argparse.RawTextHelpFormatter
+        description="Team Ohio — Retrieval Pipeline"
     )
-
-    # Query arguments
-    parser.add_argument(
-        "--query", "-q",
-        type=str,
-        default=None,
-        help="Natural language query (e.g. 'colonoscopy with biopsy')"
-    )
-    parser.add_argument(
-        "--hospital",
-        type=str,
-        default=None,
-        help="Partial hospital name filter (e.g. 'Banner', 'HonorHealth')"
-    )
-    parser.add_argument(
-        "--payer",
-        type=str,
-        default=None,
-        help="Partial payer name filter (e.g. 'Aetna', 'Blue Cross')"
-    )
-    parser.add_argument(
-        "--setting",
-        type=str,
-        default=None,
-        choices=["inpatient", "outpatient"],
-        help="Setting filter: 'inpatient' or 'outpatient'"
-    )
-    parser.add_argument(
-        "--top_k",
-        type=int,
-        default=TOP_K_RERANKER,
-        help=f"Number of results to return (default: {TOP_K_RERANKER})"
-    )
-    parser.add_argument(
-        "--prompt",
-        action="store_true",
-        help="Print the TableGPT prompt at the end"
-    )
-    parser.add_argument(
-        "--interactive", "-i",
-        action="store_true",
-        help="Interactive mode — enter multiple queries one after another"
-    )
-
+    parser.add_argument("--query",       "-q", type=str,  default=None)
+    parser.add_argument("--hospital",          type=str,  default=None)
+    parser.add_argument("--payer",             type=str,  default=None)
+    parser.add_argument("--setting",           type=str,  default=None,
+                        choices=["inpatient", "outpatient"])
+    parser.add_argument("--top_k",             type=int,  default=TOP_K_RERANKER)
+    parser.add_argument("--prompt",            action="store_true")
+    parser.add_argument("--interactive", "-i", action="store_true")
     args = parser.parse_args()
 
-    # Initialize pipeline once regardless of mode
     initialize()
 
-    # ── Interactive mode ──────────────────────────────────────────────────────
+    # ── Interactive mode ──
     if args.interactive:
         print("\n" + "="*60)
-        print("Interactive mode — type a query and press Enter")
-        print("Optional flags per query:")
-        print("  --hospital <name>   filter by hospital")
-        print("  --payer <name>      filter by payer")
-        print("  --setting <type>    inpatient or outpatient")
-        print("  --prompt            show TableGPT prompt")
-        print("Type 'exit' or 'quit' to stop")
+        print("Interactive mode — type query and press Enter")
+        print("Inline flags: --hospital  --payer  --setting  --prompt")
+        print("Type 'exit' to quit")
         print("="*60)
 
         while True:
@@ -637,48 +484,50 @@ if __name__ == "__main__":
             if raw.lower() in ("exit", "quit", "q"):
                 print("Exiting.")
                 break
-
             if not raw:
                 continue
 
-            # Parse inline flags from interactive input
-            # e.g. "colonoscopy --hospital Banner --payer Aetna"
-            import shlex
-            parts   = shlex.split(raw)
-            sub_parser = argparse.ArgumentParser(add_help=False)
-            sub_parser.add_argument("query", nargs="*")
-            sub_parser.add_argument("--hospital", default=args.hospital)
-            sub_parser.add_argument("--payer",    default=args.payer)
-            sub_parser.add_argument("--setting",  default=args.setting)
-            sub_parser.add_argument("--top_k",    type=int, default=args.top_k)
-            sub_parser.add_argument("--prompt",   action="store_true")
-            sub_args, _ = sub_parser.parse_known_args(parts)
+            parts    = shlex.split(raw)
+            sub      = argparse.ArgumentParser(add_help=False)
+            sub.add_argument("query",      nargs="*")
+            sub.add_argument("--hospital", default=args.hospital)
+            sub.add_argument("--payer",    default=args.payer)
+            sub.add_argument("--setting",  default=args.setting)
+            sub.add_argument("--top_k",    type=int, default=args.top_k)
+            sub.add_argument("--prompt",   action="store_true")
+            sub_args, _ = sub.parse_known_args(parts)
 
             q = " ".join(sub_args.query).strip()
             if not q:
-                print("No query provided. Try again.")
+                print("No query provided.")
                 continue
 
             result = retrieve(
-                query         = q,
-                hospital_name = sub_args.hospital,
-                payer_name    = sub_args.payer,
-                setting       = sub_args.setting,
+                query          = q,
+                hospital_name  = sub_args.hospital,
+                payer_name     = sub_args.payer,
+                setting        = sub_args.setting,
                 top_k_reranker = sub_args.top_k
             )
 
-            if sub_args.prompt and not result.empty:
-                print("\n" + "="*60)
-                print("TableGPT prompt:")
-                print("="*60)
-                print(format_for_tablegpt(result, q))
+            if isinstance(result, dict) and result.get('type') == 'ambiguous':
+                handle_disambiguation(
+                    result, q,
+                    hospital_name = sub_args.hospital,
+                    payer_name    = sub_args.payer,
+                    setting       = sub_args.setting,
+                    show_prompt   = sub_args.prompt
+                )
+            elif isinstance(result, pd.DataFrame) and not result.empty:
+                if sub_args.prompt:
+                    print(f"\n{'='*60}\nTableGPT prompt:\n{'='*60}")
+                    print(format_for_tablegpt(result, q))
 
-    # ── Single query mode ─────────────────────────────────────────────────────
+    # ── Single query mode ──
     else:
         if args.query is None:
             parser.print_help()
-            print("\nError: --query is required in single query mode.")
-            print("       Use --interactive for an interactive session.")
+            print("\nError: --query is required.")
             exit(1)
 
         result = retrieve(
@@ -689,8 +538,15 @@ if __name__ == "__main__":
             top_k_reranker = args.top_k
         )
 
-        if args.prompt and not result.empty:
-            print("\n" + "="*60)
-            print("TableGPT prompt:")
-            print("="*60)
-            print(format_for_tablegpt(result, args.query))
+        if isinstance(result, dict) and result.get('type') == 'ambiguous':
+            handle_disambiguation(
+                result, args.query,
+                hospital_name = args.hospital,
+                payer_name    = args.payer,
+                setting       = args.setting,
+                show_prompt   = args.prompt
+            )
+        elif isinstance(result, pd.DataFrame) and not result.empty:
+            if args.prompt:
+                print(f"\n{'='*60}\nTableGPT prompt:\n{'='*60}")
+                print(format_for_tablegpt(result, args.query))
