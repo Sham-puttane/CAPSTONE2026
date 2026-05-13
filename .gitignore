@@ -1,0 +1,8 @@
+capstone_env/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.DS_Store
+data/

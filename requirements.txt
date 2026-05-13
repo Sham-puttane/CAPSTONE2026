@@ -1,0 +1,45 @@
+# =============================================================================
+# Team Ohio CAPSTONE — requirements.txt
+# Python 3.11 | A100 GPU (CUDA 12.6)
+#
+# IMPORTANT: Do NOT pip install -r this directly for first setup.
+# Run setup_env.sh instead — PyTorch needs a special CUDA index URL.
+#
+# After the venv exists, this file is used for reference or re-installs.
+# =============================================================================
+
+# PyTorch — installed by setup_env.sh via --index-url
+# torch==2.7.0
+# torchaudio==2.7.0
+# torchvision==0.22.0
+
+# ── Core ML ───────────────────────────────────────────────────────────────────
+transformers==4.52.2
+accelerate==1.7.0
+sentence-transformers==3.4.1
+tokenizers>=0.21.0
+safetensors>=0.4.0
+
+# ── Data + query ──────────────────────────────────────────────────────────────
+duckdb==1.5.1
+pandas>=2.0.0
+numpy>=2.0.0
+pyarrow>=14.0.0
+
+# ── Vector store (used directly — NO langchain-chroma) ────────────────────────
+chromadb==0.5.13
+
+# ── UI ────────────────────────────────────────────────────────────────────────
+gradio==5.0.1
+
+# ── LangChain (consistent 0.3.x — fixes the version conflict in genai24.10) ───
+# langchain-chroma is intentionally excluded:
+#   it conflicts with chromadb 0.5.13 and we use chromadb directly.
+langchain-core==0.3.63
+langchain==0.3.25
+langchain-community==0.3.24
+langchain-text-splitters==0.3.8
+langchain-huggingface>=0.1.0
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+requests>=2.28.0

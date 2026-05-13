@@ -1,0 +1,442 @@
+{"raw_name": "AETNA", "canonical_name": "Aetna"}
+{"raw_name": "Aetna", "canonical_name": "Aetna"}
+{"raw_name": "Aetna Healthcare", "canonical_name": "Aetna"}
+{"raw_name": "Aetna QHP", "canonical_name": "Aetna"}
+{"raw_name": "Aetna Performance", "canonical_name": "Aetna"}
+{"raw_name": "Aetna of AZ", "canonical_name": "Aetna"}
+{"raw_name": "AETNA_GEHA", "canonical_name": "Aetna"}
+{"raw_name": "AETNA_BHN", "canonical_name": "Aetna"}
+{"raw_name": "AETNA_ALLIED", "canonical_name": "Aetna"}
+{"raw_name": "AETNA_SENIOR_SUPPLMT_PLAN_AESSI", "canonical_name": "Aetna"}
+{"raw_name": "AETNA-ALL PLANS", "canonical_name": "Aetna"}
+{"raw_name": "Aetna MCR ADV", "canonical_name": "Aetna"}
+{"raw_name": "AETNA_Medicare_Advantage", "canonical_name": "Aetna"}
+{"raw_name": "AETNA_Suppliment", "canonical_name": "Aetna"}
+{"raw_name": "Aetna Better Health of Virginia", "canonical_name": "Aetna"}
+{"raw_name": "Aetna Managed Care", "canonical_name": "Aetna"}
+{"raw_name": "Aetna Banner", "canonical_name": "Banner Aetna"}
+{"raw_name": "Banner_Aetna", "canonical_name": "Banner Aetna"}
+{"raw_name": "UNITED HEALTHCARE", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "United Healthcare", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "United", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC COMM-ALL OTHER PLANS", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC EXCHANGE ", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC HIX", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC Navigate", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC APA", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC MCR ADV", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UNITEDHEALTHCARE", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UNITEDHEALTHCARE OF CALIFORNIA INC", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UNITEDHEALTHCARE BENEFITS OF TEXAS INC", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UNITED HEALTHCARE INSURANCE COMPANY", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "United Healthcare Community Care", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "United Healthcare AHCCCS", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UnitedHealth Group of AZ", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC Health Exchange", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_AARP_ADV_PLAN_WELM2", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_MEDICA", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_SHARED_SVCS_GEHA", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "AARP_UHC_SUPPLMT", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_SUREST_PLAN_25463_-_OP", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_SUREST_PLAN_25463_-_SW", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_SUREST_PLAN_25463_-_CLIN", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_SUREST_PLAN_25463_-_PRO", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_SUREST_PLAN_25463_-_REC", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_SUREST_PLAN_25463_-_IP", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_PLAN_87726_-_IP", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_PLAN_87726_-_OP", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_PLAN_87726_-_SW", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_PLAN_87726_-_CLIN", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_PLAN_87726_-_REC", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_PLAN_87726_-_PRO", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_ALL_SAVERS_PLAN_81400_-_CLIN", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_ALL_SAVERS_PLAN_81400_-_SW", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_ALL_SAVERS_PLAN_81400_-_PRO", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_ALL_SAVERS_PLAN_81400_-_OP", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_ALL_SAVERS_PLAN_81400_-_REC", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_ALL_SAVERS_PLAN_81400_-_IP", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC_-_Medicare_Advantage", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UNITED BH", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "United Behavioral Health", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC GOVERNMENT EMPLOYEES HEALTH ASSOC", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UHC Behavioral MCR ADV", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "AARP", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "AARP_Medicare_Advantage", "canonical_name": "UnitedHealthcare"}
+{"raw_name": "UMR", "canonical_name": "UMR"}
+{"raw_name": "UMR NAH UHC", "canonical_name": "UMR"}
+{"raw_name": "UMR Wausau/UHIS", "canonical_name": "UMR"}
+{"raw_name": "UMR NRECA", "canonical_name": "UMR"}
+{"raw_name": "UMR THE HERTZ CORPORATION", "canonical_name": "UMR"}
+{"raw_name": "UMR USNAS", "canonical_name": "UMR"}
+{"raw_name": "UMR CHIRICAHUA COMMUNITY HEALTH CENTERS  INC", "canonical_name": "UMR"}
+{"raw_name": "CIGNA", "canonical_name": "Cigna"}
+{"raw_name": "Cigna", "canonical_name": "Cigna"}
+{"raw_name": "Cigna Healthcare of Arizona, Inc.", "canonical_name": "Cigna"}
+{"raw_name": "Cigna Healthcare", "canonical_name": "Cigna"}
+{"raw_name": "Cigna HMO", "canonical_name": "Cigna"}
+{"raw_name": "Cigna Local Plus", "canonical_name": "Cigna"}
+{"raw_name": "Cigna LocalFlex", "canonical_name": "Cigna"}
+{"raw_name": "Cigna of AZ", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA-ALL PLANS", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA SELECT", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA HEALTH AND LIFE INSURANCE COMPANY", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA HLTH LIFE", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA INT HTH SV", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA_FREEDOM_LIFE", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA_EMI_HEALTH_PLAN_SX110", "canonical_name": "Cigna"}
+{"raw_name": "CIGNA__ADV", "canonical_name": "Cigna"}
+{"raw_name": "Cigna_Supp_Loyal_Americal_Life", "canonical_name": "Cigna"}
+{"raw_name": "Cigna_Medicare_Advantage", "canonical_name": "Cigna"}
+{"raw_name": "EMI_Cigna", "canonical_name": "Cigna"}
+{"raw_name": "GREATWESTHEALTHCARE-CIGNA", "canonical_name": "Cigna"}
+{"raw_name": "Evernorth/Cigna", "canonical_name": "Cigna"}
+{"raw_name": "Cigna Health Spring", "canonical_name": "Cigna"}
+{"raw_name": "Cigna Healthspring MCR ADV", "canonical_name": "Cigna"}
+{"raw_name": "Cigna Healthspring", "canonical_name": "Cigna"}
+{"raw_name": "BLUE CROSS BLUE SHIELD", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "Blue Cross Blue Shield", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "Blue Cross Blue Shield of AZ", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS-AZ", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS - AZ", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS AZ", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS of AZ", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BLUE CROSS", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "Blue Cross Blue Shield of Arizona", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BLUECROSS BLUESHIELD OF ARIZONA, INC", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BLUE CROSS AND BLUE SHIELD OF ARIZONA, INC.", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BLUE CROSS OF AZ-ALL PLANS", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS AZ PPO HMO NBR", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS AZ Work Comp", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS AZ Pima Connect", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS PimaConnect", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS AZ MCR ADV", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBSAZ MCR ADV", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBSAZ HEALTH CHOICE", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_AZ_METROPOLITAN_TRUST_AMT001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_SALT_RIVER_PROJ_SAL001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_GENERIC_TPA_PLAN", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_UFCW_SAFEWAY_UFC001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_YAVAPAI_TRUST_YCT001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_BASHAS_BAS001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_WESTERN_GROWERS_WGA001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_OPERATING_ENGINEERS_OET001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_CENTRAL_AZ_PROJ_CAP001", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_GENERIC_TPA_PLAN_", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_of_AZ", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_of_AZ_Medicare_Adv", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_Out_of_State", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "BCBS_Out_of_State_Medicare_Adv", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "Blue_Cross_Blue_Shield_Ameriben", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "Blue Cross and Blue Shield of Arizona HealthChoice", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "Blue Cross/Health Choice", "canonical_name": "Blue Cross Blue Shield AZ"}
+{"raw_name": "Humana", "canonical_name": "Humana"}
+{"raw_name": "HUMANA", "canonical_name": "Humana"}
+{"raw_name": "HUMANA-ALL OTHER PLANS", "canonical_name": "Humana"}
+{"raw_name": "Humana ChoiceCare", "canonical_name": "Humana"}
+{"raw_name": "HUMANA MCR ADV", "canonical_name": "Humana"}
+{"raw_name": "Humana MCR ADV", "canonical_name": "Humana"}
+{"raw_name": "Humana of AZ", "canonical_name": "Humana"}
+{"raw_name": "HUMANA_HEALTH_PLAN", "canonical_name": "Humana"}
+{"raw_name": "Humana_Medicare_Advantage", "canonical_name": "Humana"}
+{"raw_name": "HUMANA VA", "canonical_name": "Humana"}
+{"raw_name": "HUMANA BH", "canonical_name": "Humana"}
+{"raw_name": "HUMANA INC.", "canonical_name": "Humana"}
+{"raw_name": "HUMANA INC", "canonical_name": "Humana"}
+{"raw_name": "Humana Behavioral Health", "canonical_name": "Humana"}
+{"raw_name": "AHCCCS", "canonical_name": "AHCCCS"}
+{"raw_name": "AHCCS", "canonical_name": "AHCCCS"}
+{"raw_name": "ACCHS", "canonical_name": "AHCCCS"}
+{"raw_name": "AHCCCS Other", "canonical_name": "AHCCCS"}
+{"raw_name": "Arizona Health Care Cost Containment System (AHCCCS)", "canonical_name": "AHCCCS"}
+{"raw_name": "APIPA - AHCCCS-ALL OTHER PLANS", "canonical_name": "AHCCCS"}
+{"raw_name": "APIPA", "canonical_name": "AHCCCS"}
+{"raw_name": "APIPA - MEDICARE", "canonical_name": "AHCCCS"}
+{"raw_name": "Mercy Care", "canonical_name": "Mercy Care"}
+{"raw_name": "MERCY CARE", "canonical_name": "Mercy Care"}
+{"raw_name": "Mercy Care Plan", "canonical_name": "Mercy Care"}
+{"raw_name": "Mercy Care Arizona", "canonical_name": "Mercy Care"}
+{"raw_name": "Mercy Care Advantage", "canonical_name": "Mercy Care"}
+{"raw_name": "Mercy Care MCR ADV", "canonical_name": "Mercy Care"}
+{"raw_name": "Mercy Care RHBA", "canonical_name": "Mercy Care"}
+{"raw_name": "Mercy Care Medicaid AZ", "canonical_name": "Mercy Care"}
+{"raw_name": "MERCY CARE AHCCCS DDD", "canonical_name": "Mercy Care"}
+{"raw_name": "MERCY CARE ADV SNP-ALL OTHER PLANS", "canonical_name": "Mercy Care"}
+{"raw_name": "MERCY CARE MEDICARE", "canonical_name": "Mercy Care"}
+{"raw_name": "Mercy Maricopa Integrated Care (MMIC)/MercyCare", "canonical_name": "Mercy Care"}
+{"raw_name": "AHC MERCY CARE", "canonical_name": "Mercy Care"}
+{"raw_name": "Health Choice", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HEALTH CHOICE", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Healthchoice", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Health Choice Arizona, Inc.", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Health Choice Arizona", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Health Choice Integrated Care", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Health Choice Medicaid AZ", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Health Choice Health Exchange", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Health Choice Pathway", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "Health Choice Pathway MCR Adv", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HEALTH CHOICE- ALL OTHER PLANS", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HEALTH CHOICE GENERATIONS", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HEALTH CHOICE HIE EXCHANGE", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HEALTH CHOICE AZ ", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HEALTH CHOICE MEDICARE", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "AHC HEALTHCHOICE", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HealthChoice/Steward Health", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "HealthChoice of Oklahoma", "canonical_name": "Health Choice Arizona"}
+{"raw_name": "ARIZONA COMPLETE HEALTH", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "Arizona Complete Health", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "Arizona Complete", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AZ Complete Health", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AZ Complete Health Ambetter Exchange", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "ARIZONA COMPLETE CARE", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AZCH Complete", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AZCH-COMPLETE CARE PLAN", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AHC CRS", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AHC LCD", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AHC CMDP", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AHC APIPA", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AHC CARE FIRST", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AHC UNIVERSITY", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "AHC IHS", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "Complete Health Medicaid AZ", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "Arizona Complete (Allwell)", "canonical_name": "Arizona Complete Health"}
+{"raw_name": "Centene", "canonical_name": "Centene"}
+{"raw_name": "CENTENE VENTURE COMPANY MICHIGAN", "canonical_name": "Centene"}
+{"raw_name": "Arizona HealthNet (Centene)", "canonical_name": "Centene"}
+{"raw_name": "Ambetter", "canonical_name": "Ambetter"}
+{"raw_name": "AMBETTER", "canonical_name": "Ambetter"}
+{"raw_name": "Ambetter Marketplace", "canonical_name": "Ambetter"}
+{"raw_name": "Arizona HealthNet/Ambetter", "canonical_name": "Ambetter"}
+{"raw_name": "Banner University Health Plan", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner University Family Care", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner Health", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner Health Plan", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner Plan Administration", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner UC Health", "canonical_name": "Banner Health Plan"}
+{"raw_name": "BANNER UNIVERSITY", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner UFC Medicaid AZ", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Banner MCR ADV", "canonical_name": "Banner Health Plan"}
+{"raw_name": "BANNER_PRIME_ADV_PLAN_84323_-_CLIN", "canonical_name": "Banner Health Plan"}
+{"raw_name": "BANNER_PRIME_ADV_PLAN_84323_-_SW", "canonical_name": "Banner Health Plan"}
+{"raw_name": "BANNER_PRIME_ADV_PLAN_84323_-_IP", "canonical_name": "Banner Health Plan"}
+{"raw_name": "BANNER_PRIME_ADV_PLAN_84323_-_REC", "canonical_name": "Banner Health Plan"}
+{"raw_name": "BANNER_PRIME_ADV_PLAN_84323_-_OP", "canonical_name": "Banner Health Plan"}
+{"raw_name": "Care 1st", "canonical_name": "Care1st"}
+{"raw_name": "CARE_1ST", "canonical_name": "Care1st"}
+{"raw_name": "CARE 1ST MCAID", "canonical_name": "Care1st"}
+{"raw_name": "CARE 1ST MCR ADV-ALL OTHER PLANS", "canonical_name": "Care1st"}
+{"raw_name": "CARE 1ST HEALTH PLAN OF AZ", "canonical_name": "Care1st"}
+{"raw_name": "CARE 1ST HEALTH PLAN ARIZONA", "canonical_name": "Care1st"}
+{"raw_name": "CareFirst", "canonical_name": "Care1st"}
+{"raw_name": "MEDICARE", "canonical_name": "Medicare"}
+{"raw_name": "Medicare", "canonical_name": "Medicare"}
+{"raw_name": "MEDICARE ADVANTAGE", "canonical_name": "Medicare"}
+{"raw_name": "Medicare Traditional", "canonical_name": "Medicare"}
+{"raw_name": "Medicare Non Par", "canonical_name": "Medicare"}
+{"raw_name": "Medicare_RailRoad", "canonical_name": "Medicare"}
+{"raw_name": "Medicare A AZ JF", "canonical_name": "Medicare"}
+{"raw_name": "Managed Medicare 100%", "canonical_name": "Medicare"}
+{"raw_name": "MEDICARE-RECURRING", "canonical_name": "Medicare"}
+{"raw_name": "MEDICARE-PRO", "canonical_name": "Medicare"}
+{"raw_name": "MEDICARE-I/P", "canonical_name": "Medicare"}
+{"raw_name": "MEDICARE-SW", "canonical_name": "Medicare"}
+{"raw_name": "MEDICARE-O/P", "canonical_name": "Medicare"}
+{"raw_name": "MEDICARE-CLIN", "canonical_name": "Medicare"}
+{"raw_name": "Medicaid", "canonical_name": "Medicaid"}
+{"raw_name": "AZ Medicaid", "canonical_name": "Medicaid"}
+{"raw_name": "AZ Medicaid Non Par", "canonical_name": "Medicaid"}
+{"raw_name": "NON PAR Medicaid AZ", "canonical_name": "Medicaid"}
+{"raw_name": "APIPA Medicaid AZ", "canonical_name": "Medicaid"}
+{"raw_name": "Magellan Medicaid AZ", "canonical_name": "Medicaid"}
+{"raw_name": "TRICARE", "canonical_name": "TRICARE"}
+{"raw_name": "Tricare", "canonical_name": "TRICARE"}
+{"raw_name": "TriCare", "canonical_name": "TRICARE"}
+{"raw_name": "TRICARE_EAST_HUMANA_MILITARY", "canonical_name": "TRICARE"}
+{"raw_name": "TRICARE_OVERSEAS_PROGRAM", "canonical_name": "TRICARE"}
+{"raw_name": "TRICARE_FOR_LIFE", "canonical_name": "TRICARE"}
+{"raw_name": "TRICARE_WEST_HEALTHNET", "canonical_name": "TRICARE"}
+{"raw_name": "TRICARE WEST REGION", "canonical_name": "TRICARE"}
+{"raw_name": "Tricare West", "canonical_name": "TRICARE"}
+{"raw_name": "TriCare West", "canonical_name": "TRICARE"}
+{"raw_name": "TRIWEST", "canonical_name": "TRICARE"}
+{"raw_name": "TriWest", "canonical_name": "TRICARE"}
+{"raw_name": "TRIWEST - ALL PLANS", "canonical_name": "TRICARE"}
+{"raw_name": "TRIWEST VA", "canonical_name": "TRICARE"}
+{"raw_name": "Tricare East Region DOS lt 01012025", "canonical_name": "TRICARE"}
+{"raw_name": "TriWest Healthcare Alliance Corp (BCBSAZ)", "canonical_name": "TRICARE"}
+{"raw_name": "VA", "canonical_name": "Veterans Affairs"}
+{"raw_name": "VA PCCC TriWest", "canonical_name": "Veterans Affairs"}
+{"raw_name": "VA CCN", "canonical_name": "Veterans Affairs"}
+{"raw_name": "VA Community Care Network VACCN Region 4 Triwest", "canonical_name": "Veterans Affairs"}
+{"raw_name": "Veteran Affairs", "canonical_name": "Veterans Affairs"}
+{"raw_name": "Veterans Eval Services", "canonical_name": "Veterans Affairs"}
+{"raw_name": "Veterans_Evaluation_Services", "canonical_name": "Veterans Affairs"}
+{"raw_name": "VETERAN FAMILY MEMBER PROGRAM", "canonical_name": "Veterans Affairs"}
+{"raw_name": "Department of Veterans Affairs", "canonical_name": "Veterans Affairs"}
+{"raw_name": "ChampVA", "canonical_name": "ChampVA"}
+{"raw_name": "CHAMP VA", "canonical_name": "ChampVA"}
+{"raw_name": "CHAMPVA - HAC", "canonical_name": "ChampVA"}
+{"raw_name": "Health Net", "canonical_name": "Health Net"}
+{"raw_name": "HEALTH NET", "canonical_name": "Health Net"}
+{"raw_name": "HEALTH NET OF ARIZONA", "canonical_name": "Health Net"}
+{"raw_name": "Health Net of AZ", "canonical_name": "Health Net"}
+{"raw_name": "Health Net Federal", "canonical_name": "Health Net"}
+{"raw_name": "Health Net Commercial", "canonical_name": "Health Net"}
+{"raw_name": "Healthnet", "canonical_name": "Health Net"}
+{"raw_name": "HealthNet_of_AZ", "canonical_name": "Health Net"}
+{"raw_name": "HealthNet_of_CA", "canonical_name": "Health Net"}
+{"raw_name": "Healthplan of NV", "canonical_name": "Health Net"}
+{"raw_name": "Wellcare", "canonical_name": "WellCare"}
+{"raw_name": "WellCare", "canonical_name": "WellCare"}
+{"raw_name": "WELLCARE", "canonical_name": "WellCare"}
+{"raw_name": "WELLCARE MEDICARE", "canonical_name": "WellCare"}
+{"raw_name": "Wellcare MCR ADV", "canonical_name": "WellCare"}
+{"raw_name": "Wellcare by Allwell", "canonical_name": "WellCare"}
+{"raw_name": "WELLCARE BY ALLWELL", "canonical_name": "WellCare"}
+{"raw_name": "WELLCARE BY HEALTH NET ELLIPSE", "canonical_name": "WellCare"}
+{"raw_name": "AllWell (Centene) (HealthNet) (WellCare)", "canonical_name": "WellCare"}
+{"raw_name": "Allwell", "canonical_name": "WellCare"}
+{"raw_name": "ALLWELL MEDICARE", "canonical_name": "WellCare"}
+{"raw_name": "Molina", "canonical_name": "Molina"}
+{"raw_name": "MOLINA", "canonical_name": "Molina"}
+{"raw_name": "Molina Healthcare Of Texas (Claims Only)", "canonical_name": "Molina"}
+{"raw_name": "Molina Healthcare of Arizona, Inc.", "canonical_name": "Molina"}
+{"raw_name": "MultiPlan", "canonical_name": "MultiPlan"}
+{"raw_name": "Multiplan", "canonical_name": "MultiPlan"}
+{"raw_name": "MULTIPLAN", "canonical_name": "MultiPlan"}
+{"raw_name": "MULTIPLAN  PHCS", "canonical_name": "MultiPlan"}
+{"raw_name": "MULTIPLAN-ALL PLANS", "canonical_name": "MultiPlan"}
+{"raw_name": "MultiPlan/PHCS", "canonical_name": "MultiPlan"}
+{"raw_name": "Devoted ", "canonical_name": "Devoted Health"}
+{"raw_name": "Devoted", "canonical_name": "Devoted Health"}
+{"raw_name": "DEVOTED", "canonical_name": "Devoted Health"}
+{"raw_name": "Devoted Health", "canonical_name": "Devoted Health"}
+{"raw_name": "Devoted Health Services", "canonical_name": "Devoted Health"}
+{"raw_name": "Devoted Health Plan", "canonical_name": "Devoted Health"}
+{"raw_name": "Devoted Health MCR ADV", "canonical_name": "Devoted Health"}
+{"raw_name": "Devoted HP", "canonical_name": "Devoted Health"}
+{"raw_name": "DEVOTED_HEALTH_ADV_-_IP", "canonical_name": "Devoted Health"}
+{"raw_name": "DEVOTED_HEALTH_ADV_-_OP", "canonical_name": "Devoted Health"}
+{"raw_name": "DEVOTED_HEALTH_ADV_-_SW", "canonical_name": "Devoted Health"}
+{"raw_name": "DEVOTED_HEALTH_ADV_-_CLIN", "canonical_name": "Devoted Health"}
+{"raw_name": "DEVOTED_HEALTH_ADV_-_REC", "canonical_name": "Devoted Health"}
+{"raw_name": "DEVOTED_HEALTH_ADV_-_PRO", "canonical_name": "Devoted Health"}
+{"raw_name": "CareMore MCR ADV", "canonical_name": "CareMore"}
+{"raw_name": "Caremore MCR ADV", "canonical_name": "CareMore"}
+{"raw_name": "CareMore Health Plan", "canonical_name": "CareMore"}
+{"raw_name": "CareMore/Carelon/Wellpoint", "canonical_name": "CareMore"}
+{"raw_name": "Carelon", "canonical_name": "CareMore"}
+{"raw_name": "NODE CareMore MCR ADV", "canonical_name": "CareMore"}
+{"raw_name": "NODE Caremore MCR ADV", "canonical_name": "CareMore"}
+{"raw_name": "Coventry", "canonical_name": "Coventry"}
+{"raw_name": "COVENTRY", "canonical_name": "Coventry"}
+{"raw_name": "Coventry Work Comp AL", "canonical_name": "Coventry"}
+{"raw_name": "Coventry Medical Center", "canonical_name": "Coventry"}
+{"raw_name": "Enlyte/Genex/Coventry", "canonical_name": "Coventry"}
+{"raw_name": "Oscar Health Plan", "canonical_name": "Oscar Health"}
+{"raw_name": "Oscar Health", "canonical_name": "Oscar Health"}
+{"raw_name": "OSCAR", "canonical_name": "Oscar Health"}
+{"raw_name": "Scan", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "Scan Health Plan", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "SCAN HEALTH PLAN", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "Scan Health", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "SCAN_ADV_-_REC", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "SCAN_ADV_-_OP", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "SCAN_ADV_-_CLIN", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "SCAN_ADV_-_SW", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "SCAN_ADV_-_IP", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "SCAN_ADV_-_PRO", "canonical_name": "SCAN Health Plan"}
+{"raw_name": "Alignment Health", "canonical_name": "Alignment Health"}
+{"raw_name": "ALIGNMENT HEALTH", "canonical_name": "Alignment Health"}
+{"raw_name": "Alignment Health Plan", "canonical_name": "Alignment Health"}
+{"raw_name": "Alignment", "canonical_name": "Alignment Health"}
+{"raw_name": "NAPHCARE", "canonical_name": "NaphCare"}
+{"raw_name": "NaphCare", "canonical_name": "NaphCare"}
+{"raw_name": "Naphcare Inc.", "canonical_name": "NaphCare"}
+{"raw_name": "NAPHCARE INC", "canonical_name": "NaphCare"}
+{"raw_name": "IMPERIAL HEALTH", "canonical_name": "Imperial Health"}
+{"raw_name": "Imperial Health", "canonical_name": "Imperial Health"}
+{"raw_name": "Imperial Health Plan", "canonical_name": "Imperial Health"}
+{"raw_name": "Imperial Insurance", "canonical_name": "Imperial Health"}
+{"raw_name": "MERITAIN_HEALTH", "canonical_name": "Meritain Health"}
+{"raw_name": "MERITAIN HEALTH", "canonical_name": "Meritain Health"}
+{"raw_name": "Meritain", "canonical_name": "Meritain Health"}
+{"raw_name": "LUMINARE HEALTH", "canonical_name": "Luminare Health"}
+{"raw_name": "Luminare Health", "canonical_name": "Luminare Health"}
+{"raw_name": "Provider Network of America", "canonical_name": "Provider Network of America"}
+{"raw_name": "PROVIDER NETWORK OF AMERICA", "canonical_name": "Provider Network of America"}
+{"raw_name": "Provider Networks of America", "canonical_name": "Provider Network of America"}
+{"raw_name": "PNOA", "canonical_name": "Provider Network of America"}
+{"raw_name": "PNOA-Provider Network of America", "canonical_name": "Provider Network of America"}
+{"raw_name": "ARIZONA FOUNDATION FOR MEDICAL CARE", "canonical_name": "Arizona Foundation for Medical Care"}
+{"raw_name": "Arizona Foundation for Medical Care", "canonical_name": "Arizona Foundation for Medical Care"}
+{"raw_name": "Arizona Foundation for Medical Care (AFMC)", "canonical_name": "Arizona Foundation for Medical Care"}
+{"raw_name": "AZ FOUNDATION-ALL PLANS", "canonical_name": "Arizona Foundation for Medical Care"}
+{"raw_name": "ARIZONA FOUNDATION MEDICAL CARE", "canonical_name": "Arizona Foundation for Medical Care"}
+{"raw_name": "GEHA", "canonical_name": "GEHA"}
+{"raw_name": "GOVERNMENT EMPLOYEES HEALTH ASSOCIATION", "canonical_name": "GEHA"}
+{"raw_name": "Government Employees Health Association", "canonical_name": "GEHA"}
+{"raw_name": "ASAGEHA", "canonical_name": "GEHA"}
+{"raw_name": "WellMed Medical Management, Inc.", "canonical_name": "WellMed"}
+{"raw_name": "WELLMED MEDICAL MANAGEMENT, INC.", "canonical_name": "WellMed"}
+{"raw_name": "Wellpoint", "canonical_name": "Wellpoint"}
+{"raw_name": "WELLPOINT WEST VIRGINIA, INC.", "canonical_name": "Wellpoint"}
+{"raw_name": "Self Pay", "canonical_name": "Self Pay"}
+{"raw_name": "Self-Pay 50% Discount", "canonical_name": "Self Pay"}
+{"raw_name": "SELFPAY", "canonical_name": "Self Pay"}
+{"raw_name": "Clover Insurance Co", "canonical_name": "Clover Health"}
+{"raw_name": "Clover Health MCR ADV", "canonical_name": "Clover Health"}
+{"raw_name": "Optum", "canonical_name": "Optum"}
+{"raw_name": "Optumcare", "canonical_name": "Optum"}
+{"raw_name": "OptumHealth", "canonical_name": "Optum"}
+{"raw_name": "OptumCare (United)", "canonical_name": "Optum"}
+{"raw_name": "Presbyterian", "canonical_name": "Presbyterian"}
+{"raw_name": "Presbyterian Health Plan MCR Adv", "canonical_name": "Presbyterian"}
+{"raw_name": "Presbyterian Health Plan Inc", "canonical_name": "Presbyterian"}
+{"raw_name": "Presbyterian Insurance Company Inc.", "canonical_name": "Presbyterian"}
+{"raw_name": "Workers Comp", "canonical_name": "Workers Comp"}
+{"raw_name": "Auto Insurance", "canonical_name": "Workers Comp"}
+{"raw_name": "Copperpoint", "canonical_name": "Workers Comp"}
+{"raw_name": "Indian Health Services", "canonical_name": "Indian Health Services"}
+{"raw_name": "Gila River Health Care Corporation", "canonical_name": "Indian Health Services"}
+{"raw_name": "Pascua Yaqui Tribe", "canonical_name": "Indian Health Services"}
+{"raw_name": "Magellan", "canonical_name": "Magellan"}
+{"raw_name": "Beacon Health Options", "canonical_name": "Beacon Health"}
+{"raw_name": "Beacon", "canonical_name": "Beacon Health"}
+{"raw_name": "Anthem Affiliates", "canonical_name": "Anthem"}
+{"raw_name": "Kaiser Foundation Health Plan", "canonical_name": "Kaiser"}
+{"raw_name": "Kaiser", "canonical_name": "Kaiser"}
+{"raw_name": "Fresenius Health Partners", "canonical_name": "Fresenius Health Partners"}
+{"raw_name": "Fresenius", "canonical_name": "Fresenius Health Partners"}
+{"raw_name": "Fresenius Health", "canonical_name": "Fresenius Health Partners"}
+{"raw_name": "University of Arizona Health Plans", "canonical_name": "University of Arizona Health Plans"}
+{"raw_name": "UAHP", "canonical_name": "University of Arizona Health Plans"}
+{"raw_name": "University Care", "canonical_name": "University of Arizona Health Plans"}
+{"raw_name": "UNIVERSITY CARE MEDICARE", "canonical_name": "University of Arizona Health Plans"}
+{"raw_name": "Arizona Physicians IPA", "canonical_name": "Arizona Physicians IPA"}
+{"raw_name": "ARIZONA PHYSICIANS IPA INC", "canonical_name": "Arizona Physicians IPA"}
+{"raw_name": "Arizona Medical Network", "canonical_name": "Arizona Medical Network"}
+{"raw_name": "Gold Kidney Health Plan", "canonical_name": "Gold Kidney Health Plan"}
+{"raw_name": "GOLD KIDNEY", "canonical_name": "Gold Kidney Health Plan"}
+{"raw_name": "UPMC Health Plan", "canonical_name": "UPMC Health Plan"}
+{"raw_name": "Connected Care", "canonical_name": "Connected Care"}
+{"raw_name": "First Health", "canonical_name": "First Health"}
+{"raw_name": "First Health Coventry", "canonical_name": "First Health"}
+{"raw_name": "Prime Health Services", "canonical_name": "Prime Health Services"}
+{"raw_name": "Prime Health", "canonical_name": "Prime Health Services"}
+{"raw_name": "Medica", "canonical_name": "Medica"}
+{"raw_name": "CENPATICO", "canonical_name": "Cenpatico"}
+{"raw_name": "Hospice of the Valley", "canonical_name": "Hospice of the Valley"}
+{"raw_name": "Bright Health", "canonical_name": "Bright Health"}
+{"raw_name": "Amerigroup", "canonical_name": "Amerigroup"}
+{"raw_name": "ONECare", "canonical_name": "OneCare"}
+{"raw_name": "ONE CARE MEDICARE", "canonical_name": "OneCare"}
+{"raw_name": "ONE HEALTH PLAN-ALL PLANS", "canonical_name": "OneCare"}
+{"raw_name": "Corvel", "canonical_name": "CorVel"}
+{"raw_name": "PHCS", "canonical_name": "MultiPlan"}
+{"raw_name": "BEECH STREET", "canonical_name": "MultiPlan"}
+{"raw_name": "Beechstreet", "canonical_name": "MultiPlan"}
+{"raw_name": "National Healthcare Solutions Inc (NHSI) and VIP Universal Medical Insurance Group (VUMI)", "canonical_name": "NHSI/VUMI"}
